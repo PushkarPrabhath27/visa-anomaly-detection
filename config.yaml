@@ -45,6 +45,7 @@ splits:
 duplicate_audit:
   phash_hash_size: 8
   phash_candidate_hamming_threshold: 8
+  dino_embed_img_size: 518
   embedding_topk_neighbors: 10
   contact_sheet_pairs_per_combo: 12
   pixel_verify_mae_threshold: 2.0

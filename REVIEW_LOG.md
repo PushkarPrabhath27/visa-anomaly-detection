@@ -32,3 +32,41 @@ Every phase passes through independent **Code Reviewer** and **ML Auditor** chec
 - Updated `REQUIREMENTS.md`: added archive size/SHA-256 (`R1.1`), timing/memory/val histograms (`R2.1`–`R2.2`), score histograms/heatmaps (`R3.1`), and `per_image_scores.csv` (`R3.5`).
 - Updated `DECISIONS.md`: documented Euclidean/cosine equivalence (`D08`) and `k > n` clamp-with-warning rule (`D10`).
 - Updated `RESEARCH.md`: added official Kaggle docs link and marked quota/reset/CPU-RAM specs for on-screen verification in Phase 1.
+
+---
+
+## Phase 1 — Kaggle Setup, Data Check, Fixed Splits, Duplicate Audit & Confounders
+
+- **Date:** 2026-12-29
+- **Status:** `PASS` (both independent fresh-context reviewers passed; ready for user Kaggle run)
+- **Files reviewed:** `src/__init__.py`, `src/utils.py`, `src/splits.py`, `src/duplicates.py`, `src/confounders.py`, `src/data_check.py`, `tests/test_utils.py`, `tests/test_splits.py`, `tests/test_duplicates.py`, `tests/test_confounders.py`, `tests/test_data_check.py`, `build_notebooks.py`, `notebooks/01_data_check.ipynb`, `docs/kaggle_phase_1.md`, `config.yaml`
+
+### ML Auditor Findings (subagent: `ml-auditor`, fresh context)
+- **Verdict:** `PASS` (0 CRITICAL, 0 MAJOR, 5 MINOR)
+  1. `[MINOR]` `src/duplicates.py`: `DEFAULT_DINO_IMG_SIZE = 518` hardcoded; missing assertion against `config["model"]["embedding_dim"]`.
+  2. `[MINOR]` `src/duplicates.py`: Unaligned `256x256` MAE pixel verification not recorded in `duplicate_report.json["rule"]`.
+  3. `[MINOR]` `src/duplicates.py`: `audit_split_seed` not explicitly recorded in `duplicate_report.json`.
+  4. `[MINOR]` `docs/kaggle_phase_1.md` vs `build_notebooks.py`: Hardware info and explicit manifest/non-overwrite lines promised in guide were not printed in notebook.
+  5. `[MINOR]` `src/data_check.py`: `data_summary.json` did not point to `confounder_check.json` for image size summary.
+
+### Code Reviewer Findings (subagent: `code-reviewer`, fresh context)
+- **Initial Verdict:** `FAIL` (5 MAJOR, 4 MINOR)
+  1. `[MAJOR]` `nbformat` 4.5 schema violation: missing cell `"id"` fields in `notebooks/01_data_check.ipynb`.
+  2. `[MAJOR]` Potential read-only `/kaggle/input/` write crash when attached dataset lacks `split_csv/1cls.csv`.
+  3. `[MAJOR]` Unpinned `PyYAML>=6.0` and missing `timm` check in notebook setup cell.
+  4. `[MAJOR]` Docs promised hardware info (GPU model, CPU count, RAM) that code never collected/printed.
+  5. `[MAJOR]` Missing `tests/test_data_check.py` and tar symlink/hardlink rejection tests.
+  6. `[MINOR]` Hardcoded product names in `_detect_top_level_prefix()`.
+  7. `[MINOR]` `safe_extract_visa_tar()` buffered full file bytes in RAM.
+  8. `[MINOR]` Hardcoded `518`/ImageNet mean/std in `src/duplicates.py`.
+  9. `[MINOR]` Clarify `/kaggle/working/` vs local `outputs/phase_1/smoke_test/` in `docs/kaggle_phase_1.md`.
+- **Fixes Applied:**
+  - Added deterministic cell IDs (`phase1_cell_00`..`phase1_cell_12`); verified `nbformat.validate` with `warnings=error`.
+  - Updated `discover_data_root()` to prefer roots with `split_csv/1cls.csv`; notebook downloads missing `1cls.csv` to writable `work_dir / split_csv_rel` and passes `split_csv_path` into `run_phase1()`.
+  - Pinned `imagehash==4.3.1`, `PyYAML==6.0.2`, and `timm==1.0.12` (installed only if missing, never touching PyTorch/torchvision).
+  - Added `collect_hardware_info()` to `src/utils.py`, included in `data_summary.json` and `manifest.json["meta"]["hardware"]`, and printed hardware + manifest + smoke-isolation confirmations in notebook.
+  - Added `tests/test_data_check.py` and symlink/hardlink rejection tests in `tests/test_utils.py`.
+  - Passed `product_set` to `_detect_top_level_prefix()`, added `import shutil`, streamed extraction with `shutil.copyfileobj`.
+  - Moved `dino_embed_img_size: 518` to `config.yaml`, passed mean/std/dim into `extract_dinov2_embeddings()` with dim assertion, recorded `audit_split_seed` and `alignment` in `duplicate_report.json`, added `image_size_summary_file` in `data_summary.json`, and clarified smoke zip path in `docs/kaggle_phase_1.md`.
+- **Re-Check Verdict:** `PASS` (`19 passed in 56.97s`, `NBFORMAT_VALIDATE_OK`, `ALL_EMBEDDED_MATCH: True`).
+  - Remaining non-blocking `[MINOR]` note: unused helper `_looks_like_data_root()` in `src/utils.py` (safe to clean up in Phase 2).

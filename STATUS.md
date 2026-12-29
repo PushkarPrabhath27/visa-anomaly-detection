@@ -4,14 +4,15 @@ Last updated: 2026-12-29
 
 ## Current Phase
 
-- **Phase 0: Research and Plan** — `IN PROGRESS` (deliverables built, awaiting review and user approval at `WAIT FOR USER` gate).
+- **Phase 0: Research and Plan** — `APPROVED` (verified local & remote `HEAD` = `386c415`; both reviewers returned `PASS`).
+- **Phase 1: Kaggle Setup & Data Check** — `WAIT FOR USER` (code, 19 tests, self-contained `notebooks/01_data_check.ipynb`, and `docs/kaggle_phase_1.md` reviewed and passed by fresh ML Auditor & Code Reviewer; awaiting user's Kaggle smoke test and full run outputs).
 
 ## Phase Summary
 
 | Phase | Deliverable | Gate Status | Notes |
 |---|---|---|---|
-| **Phase 0** | Research, `AGENTS.md`, `REQUIREMENTS.md`, `RESEARCH.md`, `DECISIONS.md`, `REVIEW_LOG.md`, `config.yaml`, `docs/explain.md`, repo scaffold | `WAIT FOR USER` | Pending final review check & user go-ahead for Phase 1 |
-| **Phase 1** | `01_data_check.ipynb`, `docs/kaggle_phase_1.md`, fixed splits, duplicate audit, confounder check | `NOT STARTED` | Blocked on Phase 0 approval |
+| **Phase 0** | Research, `AGENTS.md`, `REQUIREMENTS.md`, `RESEARCH.md`, `DECISIONS.md`, `REVIEW_LOG.md`, `config.yaml`, `docs/explain.md`, repo scaffold | `APPROVED` | Committed & pushed as `386c415` |
+| **Phase 1** | `01_data_check.ipynb`, `docs/kaggle_phase_1.md`, fixed splits, duplicate audit, confounder check | `WAIT FOR USER` | Ready for Kaggle smoke test -> full run |
 | **Phase 2** | `02_baseline.ipynb`, memory banks, val scores, thresholds, `config_locked.yaml` + SHA-256 | `NOT STARTED` | Test set remains sealed |
 | **Phase 3** | `03_evaluate.ipynb`, test scores, metrics, ROC/histograms/heatmaps, independent metric recomputation | `NOT STARTED` | Unseals test set after hash check |
 | **Phase 4** | `04_break_it.ipynb`, brightness/blur robustness, 5-8 failure cases + post-hoc diagnostic checks | `NOT STARTED` | Fixed memory bank & threshold |
@@ -24,7 +25,7 @@ Last updated: 2026-12-29
 
 ## Active Blockers / Open Questions
 
-1. **GitHub push authentication:** Ready to push after verifying credential manager access.
-2. **Optional comparison model:** WideResNet50 comparison is planned only *after* primary DINOv2 ViT-S/14 pipeline passes Phase 3–4 cleanly. Confirm if you want to keep it optional.
-3. **Dataset download route on Kaggle:** Default is direct S3 download inside notebook (`VisA_20220922.tar`, ~1.8 GB); manual private Kaggle Dataset upload (`visa-raw`) is documented as backup.
-4. **Acceptable error bar for the factory-line verdict:** Will state explicit cost assumption in Phase 5 unless you specify a target SLA (e.g., max missed defects per 100 or max false rejects per 1,000).
+1. **GitHub push authentication:** Resolved — `386c415` pushed and verified via `git ls-remote origin`.
+2. **Optional comparison model (User confirmed):** WideResNet-50-2 deferred until primary DINOv2 finishes Phases 2–4 cleanly.
+3. **Dataset download route on Kaggle (User confirmed):** Direct S3 download inside notebook (`VisA_20220922.tar`, ~1.8 GB); manual private Kaggle Dataset upload (`visa-raw`) documented as backup.
+4. **Acceptable error bar for the factory-line verdict (User confirmed):** No preset target; Phase 5 will state an explicit cost assumption **and** show how the verdict changes under alternative cost assumptions.
