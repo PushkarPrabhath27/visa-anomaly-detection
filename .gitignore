@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets & environment
+.env
+*.pem
+*.key
+kaggle.json
+
+# Raw dataset & heavy binaries (never commit to git)
+data/
+/VisA*/
+outputs/**/smoke_test/
+*.tar
+*.tar.gz
+*.zip
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.npy
+*.npz
+
+# Keep folder structure tracked
+!outputs/**/.gitkeep
+!splits/**/.gitkeep
+!src/**/.gitkeep
+!tests/**/.gitkeep
+!notebooks/**/.gitkeep
+!report/**/.gitkeep
+!docs/**/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
