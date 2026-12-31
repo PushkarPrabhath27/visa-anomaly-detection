@@ -98,3 +98,31 @@ Every phase passes through independent **Code Reviewer** and **ML Auditor** chec
 - `build_notebooks.py`: Added explicit `Config lock written: config_locked.yaml and config_locked.sha256 inside {zip_path.name}` print line in Phase 2 summary only; rebuilt both notebooks.
 - **Verification:** `pytest -v` -> **`38 passed in 74.88s`**; `notebooks/02_baseline.ipynb` `nbformat 4.5` (`warnings=error`) -> `OK`, executed end-to-end on fake data with **zero test images on disk** -> `END_TO_END_PHASE2_NOTEBOOK_OK | zip_entries: 13 | banks: 6 | locked_sha: 85576e32ffa9`.
 - **Not tested locally:** PyTorch / `timm` / CUDA GPU paths (no GPU/PyTorch locally); will be exercised first on Kaggle `GPU T4 x2` with `SMOKE_TEST = True`.
+
+---
+
+## Phase 3 — Honest Measurement & Independent Verification
+
+- **Date:** 2026-12-31
+- **Status:** `PASS` (both independent fresh-context reviewers passed; Windows LF fix + hardening applied and re-verified)
+- **Files reviewed:** `src/metrics.py`, `src/verify_metrics.py`, `src/evaluate.py`, `tests/test_metrics.py`, `tests/test_evaluate.py`, `build_notebooks.py`, `notebooks/03_evaluate.ipynb`, `docs/kaggle_phase_3.md`
+
+### ML Auditor Findings (subagent: `ml-auditor`, fresh context)
+- **Verdict:** `PASS` (0 CRITICAL, 0 MAJOR, 4 MINOR)
+  1. `[MINOR]` Phase 2 `manifest.json` `config_hash` not cross-checked against `verified_sha`.
+  2. `[MINOR]` Loaded memory bank shape not asserted against `config_locked.yaml["phase2_lock"]["memory_bank_shapes"]` in full mode.
+  3. `[MINOR]` `verify_metrics.py` reuses `src.metrics` helpers (math correctness covered by hand-computed unit tests in `tests/test_metrics.py`).
+  4. `[MINOR]` `docs/kaggle_phase_3.md` did not explicitly mention `float16` cache / `float32` distance parity.
+
+### Code Reviewer Findings (subagent: `code-reviewer`, fresh context)
+- **Verdict:** `PASS` (0 CRITICAL, 0 MAJOR, 8 MINOR; `50 passed in 72.19s`)
+  - Highlighted ZipSlip-safe allowlisted zip extraction, zero averaging across products, exact embedded parity for all 15 files, and clean beginner guide.
+  - Key optional suggestions: `config_hash` cross-check, ZipSlip unit test for `_safe_extract_phase2_zip`, optional GPU-resident bank caching.
+
+### Fixes Applied After Review & End-to-End Execution
+- **Bug caught by end-to-end execution:** `build_notebooks.py` `_embed_file_cell()` wrote embedded files without `newline='\n'`, causing Windows CRLF conversion to change `config_locked.yaml`'s SHA-256 and trip the lock guard on Windows. Fixed with `newline='\\n'` so LF bytes match identically on Windows and Linux Kaggle.
+- `src/evaluate.py`: Cross-checked Phase 2 `manifest["config_hash"] == verified_sha` and asserted loaded bank shape against `config_locked.yaml["phase2_lock"]["memory_bank_shapes"]` in full mode.
+- `tests/test_evaluate.py`: Added `test_safe_extract_phase2_zip_rejects_traversal_and_filters_allowlist`.
+- `docs/kaggle_phase_3.md`: Added plain-English note on `float16` cache / `float32` distance parity with Phase 2.
+- **Verification:** Rebuilt all 3 notebooks; `pytest -v` -> **`51 passed in 61.04s`**; `notebooks/03_evaluate.ipynb` `nbformat 4.5` (`warnings=error`) executed end-to-end on fake data with **zero train/val images on disk** -> `END_TO_END_PHASE3_NOTEBOOK_OK | zip_entries: 25 | heatmaps: 16 | all_matched: True`.
+- **Not tested locally:** Real PyTorch / `timm` / CUDA GPU scoring against real VisA and real Phase 2 `phase_2_outputs.zip`; will be verified first on Kaggle with `SMOKE_TEST = True`.

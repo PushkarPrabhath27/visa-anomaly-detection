@@ -35,6 +35,16 @@ PHASE2_SPLIT_FILES: tuple[str, ...] = (
     "splits/capsules_seed2.csv",
 )
 
+PHASE3_SRC_FILES: tuple[str, ...] = (
+    "src/__init__.py",
+    "src/utils.py",
+    "src/model.py",
+    "src/threshold.py",
+    "src/metrics.py",
+    "src/verify_metrics.py",
+    "src/evaluate.py",
+)
+
 
 def _lines(source: str) -> list[str]:
     """Convert a text block into notebook source lines preserving trailing newlines."""
@@ -68,7 +78,7 @@ def _embed_file_cell(rel_path: str) -> dict[str, Any]:
         "from pathlib import Path\n"
         f"_target = Path({rel_path!r})\n"
         "_target.parent.mkdir(parents=True, exist_ok=True)\n"
-        f"_target.write_text({content!r}, encoding='utf-8')\n"
+        f"_target.write_text({content!r}, encoding='utf-8', newline='\\n')\n"
         f"print('Wrote', _target, f'({len(content)} bytes)')\n"
     )
     return _code_cell(code)
@@ -434,12 +444,204 @@ def build_phase2_notebook() -> Path:
     return out_path
 
 
+def build_phase3_notebook() -> Path:
+    """Build ``notebooks/03_evaluate.ipynb`` as a self-contained notebook."""
+    cells: list[dict[str, Any]] = [
+        _markdown_cell(
+            "# Phase 3 — Honest Test-Set Evaluation (Locked Config & Independent Verification)\n\n"
+            "Run this notebook first with `SMOKE_TEST = True` on a Kaggle GPU (`GPU T4 x2`). "
+            "Once it completes cleanly, change `SMOKE_TEST = False` and use **Save Version → Save & Run All**.\n\n"
+            "- Verifies `config_locked.yaml` against `config_locked.sha256` before opening any test image.\n"
+            "- In full mode (`SMOKE_TEST = False`), refuses to evaluate against smoke-test Phase 2 memory banks.\n"
+            "- Independently recomputes every AUROC and confusion-matrix metric from `per_image_scores.csv` and fails loudly on mismatch.\n"
+            "- Never averages `pcb1` and `capsules` together.\n"
+            "- Never upgrades Kaggle's preinstalled PyTorch/torchvision.\n"
+        ),
+        _code_cell(
+            "# === RUN SETTINGS ===\n"
+            "SMOKE_TEST = True  # Set to False for the real full Phase 3 test evaluation\n"
+            "ALLOW_DOWNLOAD = True  # Set False if attaching VisA as a Kaggle Dataset with no internet\n"
+        ),
+        _code_cell(
+            "# Install only missing lightweight packages (never upgrade PyTorch/torchvision).\n"
+            "import importlib.util\n"
+            "import subprocess\n"
+            "import sys\n\n"
+            "REQUIRED_LIGHT_PACKAGES = [\n"
+            "    ('yaml', 'PyYAML==6.0.2'),\n"
+            "    ('timm', 'timm==1.0.12'),\n"
+            "]\n"
+            "for mod_name, pip_spec in REQUIRED_LIGHT_PACKAGES:\n"
+            "    if importlib.util.find_spec(mod_name) is None:\n"
+            "        print(f'Installing missing package: {pip_spec}')\n"
+            "        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', pip_spec])\n"
+            "    else:\n"
+            "        print(f'Already installed: {mod_name}')\n"
+        ),
+        _markdown_cell(
+            "## Embedded locked config, SHA-256 lock, immutable Phase 1 split CSVs, and source modules\n\n"
+            "These cells make the notebook self-contained. Attach Phase 2 outputs (`phase_2_outputs.zip` or folder) via Kaggle Input."
+        ),
+        _embed_file_cell("config_locked.yaml"),
+        _embed_file_cell("config_locked.sha256"),
+    ]
+
+    for rel_path in PHASE2_SPLIT_FILES:
+        cells.append(_embed_file_cell(rel_path))
+
+    for rel_path in PHASE3_SRC_FILES:
+        cells.append(_embed_file_cell(rel_path))
+
+    cells.append(
+        _code_cell(
+            "import json\n"
+            "import sys\n"
+            "import urllib.request\n"
+            "from pathlib import Path\n\n"
+            "if str(Path.cwd()) not in sys.path:\n"
+            "    sys.path.insert(0, str(Path.cwd()))\n\n"
+            "from src.evaluate import discover_phase2_dir, verify_locked_config\n"
+            "from src.utils import (\n"
+            "    collect_env_versions,\n"
+            "    collect_hardware_info,\n"
+            "    discover_data_root,\n"
+            "    load_config,\n"
+            "    safe_extract_visa_tar,\n"
+            ")\n\n"
+            "work_dir = Path.cwd()\n"
+            "verified_sha = verify_locked_config(work_dir / 'config_locked.yaml', work_dir / 'config_locked.sha256')\n"
+            "print('Verified config_locked.yaml SHA-256:', verified_sha)\n\n"
+            "cfg = load_config(work_dir / 'config_locked.yaml')\n"
+            "products = cfg['project']['products']\n"
+            "seeds = [int(s) for s in cfg['project']['seeds']]\n"
+            "required_banks = [f'{p}_seed{s}' for p in products for s in seeds]\n"
+            "split_csv_rel = cfg['dataset']['split_csv_relpath']\n"
+            "archive_url = cfg['dataset']['archive_url']\n"
+            "archive_name = cfg['dataset']['archive_filename']\n\n"
+            "print('Environment versions:', json.dumps(collect_env_versions(), indent=2))\n"
+            "print('Hardware info:', json.dumps(collect_hardware_info(), indent=2))\n\n"
+            "search_roots = [Path('/kaggle/input'), Path('/kaggle/working'), work_dir]\n"
+            "phase2_dir = discover_phase2_dir(search_roots, required_banks=required_banks, work_dir=work_dir)\n"
+            "if phase2_dir is None:\n"
+            "    raise FileNotFoundError(\n"
+            "        'Phase 2 memory banks not found. Attach phase_2_outputs.zip (or folder containing '\n"
+            "        'memory_banks/*.npz and thresholds.json) to this Kaggle notebook.'\n"
+            "    )\n"
+            "print('Using phase2_dir:', phase2_dir)\n\n"
+            "extract_dir = work_dir / 'visa_extracted'\n"
+            "archive_path = None\n"
+            "data_root = discover_data_root(search_roots, split_csv_rel, products=products)\n"
+            "if data_root is None:\n"
+            "    for root in search_roots:\n"
+            "        if not root.exists():\n"
+            "            continue\n"
+            "        hits = sorted(root.rglob(archive_name))\n"
+            "        if hits:\n"
+            "            archive_path = hits[0]\n"
+            "            print('Found packed archive:', archive_path)\n"
+            "            break\n\n"
+            "if data_root is None and archive_path is None:\n"
+            "    if not ALLOW_DOWNLOAD:\n"
+            "        raise FileNotFoundError('VisA dataset not found and ALLOW_DOWNLOAD=False.')\n"
+            "    archive_path = work_dir / archive_name\n"
+            "    print(f'Downloading {archive_url} -> {archive_path} ...')\n"
+            "    urllib.request.urlretrieve(archive_url, archive_path)\n"
+            "    print(f'Downloaded {archive_path.stat().st_size / (1024**3):.2f} GB')\n\n"
+            "if data_root is None and archive_path is not None:\n"
+            "    print(f'Extracting {products} + metadata safely from {archive_path} -> {extract_dir} ...')\n"
+            "    extracted = safe_extract_visa_tar(archive_path, extract_dir, products)\n"
+            "    print(f'Extracted {len(extracted)} files.')\n"
+            "    data_root = extract_dir\n\n"
+            "assert data_root is not None, 'Failed to locate or extract VisA dataset.'\n"
+            "print('Using data_root:', data_root)\n"
+        )
+    )
+
+    cells.append(
+        _code_cell(
+            "from src.evaluate import run_phase3\n\n"
+            "run_label = 'smoke' if SMOKE_TEST else 'full'\n"
+            "out_subdir = cfg['smoke_test']['output_subdir'] if SMOKE_TEST else 'phase_3'\n"
+            "output_dir = work_dir / 'outputs' / out_subdir\n"
+            "splits_dir = work_dir / 'splits'\n"
+            "zip_name = 'phase_3_smoke_outputs.zip' if SMOKE_TEST else 'phase_3_outputs.zip'\n"
+            "zip_path = work_dir / zip_name\n\n"
+            "stats = run_phase3(\n"
+            "    config_locked_path=work_dir / 'config_locked.yaml',\n"
+            "    expected_sha_path=work_dir / 'config_locked.sha256',\n"
+            "    phase2_dir=phase2_dir,\n"
+            "    data_root=data_root,\n"
+            "    splits_dir=splits_dir,\n"
+            "    output_dir=output_dir,\n"
+            "    zip_path=zip_path,\n"
+            "    smoke_test=SMOKE_TEST,\n"
+            "    use_torch_gpu=True,\n"
+            ")\n\n"
+            "print('\\n=== PHASE 3 HONEST EVALUATION SUMMARY ===')\n"
+            "print(f'Mode: {run_label.upper()} (smoke_test={SMOKE_TEST})')\n"
+            "print(f'Verified config_locked.yaml SHA-256: {stats[\"config_locked_sha256\"]}')\n"
+            "print(f'Independent CSV verification all_matched: {stats[\"verification_all_matched\"]}')\n"
+            "print(f'Heatmaps written: {stats[\"heatmaps_written\"]}')\n"
+            "print('\\nPer-product summary (NEVER averaged across products):')\n"
+            "for row in stats['metrics_summary']:\n"
+            "    print(\n"
+            "        f\"  {row['product']} (n_seeds={row['n_seeds']}): \"\n"
+            "        f\"AUROC={row['auroc_mean']:.4f} +/- {row['auroc_std']:.4f} \"\n"
+            "        f\"[min={row['auroc_min']:.4f}, max={row['auroc_max']:.4f}] | \"\n"
+            "        f\"missed_defect_rate={row['missed_defect_rate_mean']:.4f} +/- {row['missed_defect_rate_std']:.4f} | \"\n"
+            "        f\"false_reject_rate={row['false_reject_rate_mean']:.4f} +/- {row['false_reject_rate_std']:.4f}\"\n"
+            "    )\n"
+            "print('\\nSanity alarms:')\n"
+            "if stats['sanity_alarms']:\n"
+            "    for alarm in stats['sanity_alarms']:\n"
+            "        print('  WARNING:', alarm)\n"
+            "else:\n"
+            "    print('  None triggered.')\n"
+            "print('\\nInference latency (ms/image):', json.dumps(stats['latency_ms_per_image'], indent=2))\n"
+            "print(f'Elapsed: {stats[\"elapsed_sec\"]:.1f} s')\n"
+            "if stats['peak_rss_mb'] is not None:\n"
+            "    print(f'Peak RAM (RSS): {stats[\"peak_rss_mb\"]:.1f} MB')\n"
+            "if stats['peak_gpu_vram_mb'] is not None:\n"
+            "    print(f'Peak GPU VRAM: {stats[\"peak_gpu_vram_mb\"]:.1f} MB')\n"
+            "print(f'Manifest written: manifest.json inside {zip_path.name}')\n"
+            "print(f'Output archive: {zip_path} ({zip_path.stat().st_size / (1024**2):.2f} MB)')\n"
+        )
+    )
+
+    for idx, cell in enumerate(cells):
+        cell["id"] = f"phase3_cell_{idx:02d}"
+
+    notebook: dict[str, Any] = {
+        "cells": cells,
+        "metadata": {
+            "kernelspec": {
+                "display_name": "Python 3",
+                "language": "python",
+                "name": "python3",
+            },
+            "language_info": {
+                "name": "python",
+                "version": "3.11",
+            },
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+
+    NOTEBOOKS_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = NOTEBOOKS_DIR / "03_evaluate.ipynb"
+    out_path.write_text(json.dumps(notebook, indent=2), encoding="utf-8")
+    return out_path
+
+
 def main() -> None:
     """Build all configured notebooks."""
     built_p1 = build_phase1_notebook()
     print(f"Built {built_p1}")
     built_p2 = build_phase2_notebook()
     print(f"Built {built_p2}")
+    built_p3 = build_phase3_notebook()
+    print(f"Built {built_p3}")
 
 
 if __name__ == "__main__":
