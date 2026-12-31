@@ -152,3 +152,19 @@ Every phase passes through independent **Code Reviewer** and **ML Auditor** chec
 - **Code Reviewer:** **`PASS`** (`12 passed in 14.30s`, `nbformat 4.5`, 17/17 embedded files match disk exactly, `PARITY_OK: True`).
 - **End-to-end fake-data execution (pre-fix):** `END_TO_END_PHASE4_NOTEBOOK_OK | zip_entries: 15 | failure_cases: 8 | fc_pngs: 8` (`12.7 s`, `warnings=error`).
 - **Not tested locally:** PyTorch / `timm` / CUDA GPU paths on real VisA and real Phase 2 banks; will be exercised first on Kaggle with `SMOKE_TEST = True`.
+
+---
+
+## Phase 5 — Final Report, PDF, README, Viva Prep & Independent Audit
+
+- **Date:** 2026-12-31
+- **Status:** `PASS` (fresh independent audit passed; all 5 minor documentation items fixed)
+- **Deliverables audited:** `report/REPORT.md`, `report/REPORT.pdf` (16 pages, embedded figures), `README.md`, `docs/viva_prep.md`, `REQUIREMENTS.md`
+
+### Final Independent Auditor (`ml-auditor`, fresh context)
+- **Verdict:** **`PASS`** (0 CRITICAL, 0 MAJOR, 5 MINOR)
+  - Every headline and table figure traced directly to real verified Kaggle outputs (`outputs/phase_1..4/`).
+  - Zero `PENDING` markers remain in `report/REPORT.md`, `README.md`, or `docs/viva_prep.md`.
+  - `pcb1` and `capsules` are never averaged into one headline number.
+  - All 5 MINOR items fixed: notebook filenames in `REPORT.md` §12, `MiB/MB` clarification in `viva_prep.md` Q8, `20:1` baseline cost ratio in `viva_prep.md` Q19, `R1.4` note in `REQUIREMENTS.md`, and `(from heatmap PNG)` attribution for peak-patch values in `REPORT.md` §9.
+  - `report/REPORT.pdf` regenerated cleanly after §9/§12 edits.
