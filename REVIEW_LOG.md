@@ -126,3 +126,29 @@ Every phase passes through independent **Code Reviewer** and **ML Auditor** chec
 - `docs/kaggle_phase_3.md`: Added plain-English note on `float16` cache / `float32` distance parity with Phase 2.
 - **Verification:** Rebuilt all 3 notebooks; `pytest -v` -> **`51 passed in 61.04s`**; `notebooks/03_evaluate.ipynb` `nbformat 4.5` (`warnings=error`) executed end-to-end on fake data with **zero train/val images on disk** -> `END_TO_END_PHASE3_NOTEBOOK_OK | zip_entries: 25 | heatmaps: 16 | all_matched: True`.
 - **Not tested locally:** Real PyTorch / `timm` / CUDA GPU scoring against real VisA and real Phase 2 `phase_2_outputs.zip`; will be verified first on Kaggle with `SMOKE_TEST = True`.
+
+---
+
+## Phase 4 — Robustness Stress Test & Failure Case Analysis
+
+- **Date:** 2026-12-31
+- **Status:** `PASS` (both independent fresh-context reviewers initially caught the same MAJOR mask-downsampling bug; fixed, regression-tested, rebuilt, and both returned `PASS` on re-check)
+- **Files reviewed:** `src/perturbations.py`, `src/break_it.py`, `tests/test_perturbations.py`, `tests/test_break_it.py`, `build_notebooks.py`, `notebooks/04_break_it.ipynb`, `docs/kaggle_phase_4.md`
+
+### Initial Findings
+- **ML Auditor (`ad4b1d29-4d53-4818-a581-2d887a356f66`):** `FAIL` (1 MAJOR, 3 MINOR)
+- **Code Reviewer (`fc5dc6cb-c9f2-40ee-824b-ba61fa27ef00`):** `FAIL` (1 MAJOR, 5 MINOR; `62 passed in 74.99s`)
+- **MAJOR bug caught by both:** `src/break_it.py:compute_mask_stats()` used `uint8` `L`-mode `Image.Resampling.BOX` downsampling, which rounded tiny defects (< 0.5/255 mean) down to `0` (`defect_patches = 0`, `hottest_patch_in_mask = False`).
+
+### Fixes Applied
+- `src/break_it.py`: Switched mask downsampling to `Image.fromarray(mask_bin.astype(np.float32), mode="F").resize((grid_w, grid_h), resample=Image.Resampling.BOX)`. Added `assert robustness_rows` / `assert summary_rows`, recorded `auroc_holds_min` and `threshold_fail_rate_max` in `run_stats.json`, and noted `image_anno.csv` absence in `failure_cases.json["selection_rule"]`.
+- `src/perturbations.py`: Switched `apply_brightness()` to `np.rint(np.clip(...)).astype(np.uint8)`.
+- `tests/test_break_it.py`: Added regression test `test_compute_mask_stats_preserves_single_pixel_defect_on_large_mask` (`1500x1500` 1-px defect → `48x48` grid).
+- `docs/kaggle_phase_4.md`: Fixed `AssertionError` → `ValueError` in hash mismatch row and listed `robustness_summary.csv`, `failure_cases.json`, `run_stats.json`.
+- Rebuilt all 4 notebooks (`python build_notebooks.py`).
+
+### Re-Check Verdicts
+- **ML Auditor:** **`PASS`** (all findings verified).
+- **Code Reviewer:** **`PASS`** (`12 passed in 14.30s`, `nbformat 4.5`, 17/17 embedded files match disk exactly, `PARITY_OK: True`).
+- **End-to-end fake-data execution (pre-fix):** `END_TO_END_PHASE4_NOTEBOOK_OK | zip_entries: 15 | failure_cases: 8 | fc_pngs: 8` (`12.7 s`, `warnings=error`).
+- **Not tested locally:** PyTorch / `timm` / CUDA GPU paths on real VisA and real Phase 2 banks; will be exercised first on Kaggle with `SMOKE_TEST = True`.
