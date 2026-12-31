@@ -1,0 +1,80 @@
+{
+  "config_hash": "29923e2d9c0fe95ab63d5dade8e30a98fc88e31940dbbd30ec221bef0d2fae49",
+  "env_versions": {
+    "imagehash": "4.3.2",
+    "matplotlib": "3.10.0",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "pillow": "13.0.0",
+    "python": "3.13.16",
+    "pyyaml": "6.0.3",
+    "scipy": "1.16.3",
+    "timm": "1.0.30",
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130"
+  },
+  "file_count": 14,
+  "files": {
+    "failure_cases.json": {
+      "sha256": "ab80d5df13229203e4171fcf0a93e0d6722f3123f4c108b3f3869ac0dba591e3",
+      "size_bytes": 11420
+    },
+    "failure_cases/01_capsules_seed0_clean_FN.png": {
+      "sha256": "8761de37e131f018056faaed23c3d65a785f3a43a7c5040903d2d06a7d1eee61",
+      "size_bytes": 465481
+    },
+    "failure_cases/02_capsules_seed0_brightness_1.5_FN.png": {
+      "sha256": "b70849b0f638a885e38088b5812f2dcac1da92b6559e4cf3c4f32ede7df51e95",
+      "size_bytes": 501280
+    },
+    "failure_cases/03_capsules_seed1_clean_FP.png": {
+      "sha256": "dc6039ce2e53b2b8b6da1173f0b0f58b0e6ec9d39093012f3c8ab3cc6444644e",
+      "size_bytes": 453156
+    },
+    "failure_cases/04_capsules_seed2_blur_4.0_FP.png": {
+      "sha256": "be6cdb76d7295ed4c0633d0b4f68dd2bfe7619df6a390a3ecea2a6feb1e3af73",
+      "size_bytes": 356312
+    },
+    "failure_cases/05_pcb1_seed0_clean_FN.png": {
+      "sha256": "025ad5c594f7565fcbd3c33487413741d195aa64099667c4569aaa0880c2e991",
+      "size_bytes": 494602
+    },
+    "failure_cases/06_pcb1_seed0_blur_1.0_FN.png": {
+      "sha256": "f5c02781b04ef9e6561e8d51dc247e3b34caceece917a43761ac41a1c7332785",
+      "size_bytes": 492968
+    },
+    "failure_cases/07_pcb1_seed1_clean_FP.png": {
+      "sha256": "e06c8996a86b27e71a7c0ac65316aab7019840f2598ff603f3c9d142baadd509",
+      "size_bytes": 450716
+    },
+    "failure_cases/08_pcb1_seed1_blur_4.0_FP.png": {
+      "sha256": "7e4cea413bd57185abbab258d1096ee5f26f5915cafb9145e8c9ca2e8421f3f6",
+      "size_bytes": 363573
+    },
+    "perturbation_examples.png": {
+      "sha256": "190dd88bfe1d276a77ec1bfced3ca6b30e210231803b2d4eb47bd674d15873c9",
+      "size_bytes": 1393817
+    },
+    "robustness_metrics.csv": {
+      "sha256": "aebd4bddc8be5b82696ff60878efa2f8a86bf09987105d57da79fc3e3749c3ea",
+      "size_bytes": 15018
+    },
+    "robustness_summary.csv": {
+      "sha256": "9f0ef979bf02da55608036ddc25b1de5bd22ad4b77be71f99817670b187c0f25",
+      "size_bytes": 5450
+    },
+    "run_stats.json": {
+      "sha256": "278b3e5e2cdd6981f3d01f857646bae58be4719f7e4c36633b595459f72c6c0f",
+      "size_bytes": 16210
+    },
+    "score_shift_plots.png": {
+      "sha256": "825fcc342758743c153dd19d134e8ec0d5d94fbe9725f9fdec5c9897960a0650",
+      "size_bytes": 210081
+    }
+  },
+  "meta": {
+    "config_locked_sha256": "29923e2d9c0fe95ab63d5dade8e30a98fc88e31940dbbd30ec221bef0d2fae49",
+    "phase": 4
+  },
+  "smoke_test": false
+}

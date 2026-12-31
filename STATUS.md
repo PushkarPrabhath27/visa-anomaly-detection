@@ -8,7 +8,8 @@ Last updated: 2026-12-29
 - **Phase 1: Kaggle Setup & Data Check** — `DONE` (real Kaggle `phase_1_outputs.zip` verified: `smoke_test=false`, 26/26 SHA-256 OK, `config_hash` exact match, 1,806 images checked, 0 exact / 0 verified near duplicates, contact sheets inspected visually, 6 fixed splits committed to `splits/`).
 - **Phase 2: Baseline & Threshold** — `DONE` (real Kaggle `phase_2_outputs.zip` verified: `smoke_test=false`, `test_set_sealed=true`, 12/12 SHA-256 OK, locked SHA-256 `29923e2d...ae49`, 286.0 s, 920.5 MB VRAM, 6×`[20000,384]` memory banks).
 - **Phase 3: Honest Measurement** — `DONE` (real Kaggle `phase_3_outputs.zip` verified & pushed as `f1262d8`: `smoke_test=false`, locked SHA-256 match, 24/24 SHA-256 OK, `verification.json` `all_matched: true`, 0 sanity alarms; `pcb1` AUROC `0.9705 ± 0.0031`, `capsules` AUROC `0.9822 ± 0.0029`; latency `109.5` / `120.0 ms/image`).
-- **Phase 4: Try to Break It** — `WAIT FOR USER` (code, 63 tests, self-contained `notebooks/04_break_it.ipynb`, and `docs/kaggle_phase_4.md` passed fresh ML Auditor & Code Reviewer after fixing `mode="F"` mask downsampling; awaiting user's Kaggle smoke test and full run).
+- **Phase 4: Try to Break It** — `DONE` (real Kaggle `phase_4_outputs.zip` verified: `smoke_test=false`, locked SHA-256 match, 14/14 SHA-256 OK, `638.2 s`, `18` `AUROC_HOLDS_THR_FAILS` flags, all 8 failure-case images visually inspected).
+- **Phase 5: Report & Verdict** — `IN PROGRESS` (writing `report/REPORT.md`, `report/REPORT.pdf`, `README.md`, `docs/viva_prep.md`, and running final fresh audit).
 
 ## Phase Summary
 
@@ -18,8 +19,8 @@ Last updated: 2026-12-29
 | **Phase 1** | `01_data_check.ipynb`, `docs/kaggle_phase_1.md`, fixed splits, duplicate audit, confounder check | `DONE` | Verified full Kaggle run (`phase_1_outputs.zip`); committed `7c34008` |
 | **Phase 2** | `02_baseline.ipynb`, memory banks, val scores, thresholds, `config_locked.yaml` + SHA-256 | `DONE` | Locked SHA-256 `29923e2d...ae49`; committed `c319418` |
 | **Phase 3** | `03_evaluate.ipynb`, test scores, metrics, ROC/histograms/heatmaps, independent metric recomputation | `DONE` | `pcb1` AUROC 0.9705±0.0031; `capsules` AUROC 0.9822±0.0029; `f1262d8` |
-| **Phase 4** | `04_break_it.ipynb`, brightness/blur robustness, 5-8 failure cases + post-hoc diagnostic checks | `WAIT FOR USER` | Attach Phase 2 output; run smoke -> full on Kaggle |
-| **Phase 5** | `report/REPORT.md` (+ PDF), verdict, two-week plan, `README.md`, `docs/viva_prep.md`, final audit | `NOT STARTED` | Zero `PENDING` left at completion |
+| **Phase 4** | `04_break_it.ipynb`, brightness/blur robustness, 5-8 failure cases + post-hoc diagnostic checks | `DONE` | All 8 failure cases visually inspected; committed next |
+| **Phase 5** | `report/REPORT.md` (+ PDF), verdict, two-week plan, `README.md`, `docs/viva_prep.md`, final audit | `IN PROGRESS` | Final delivery + audit |
 
 ## Repository
 
