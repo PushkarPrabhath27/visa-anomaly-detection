@@ -1,0 +1,121 @@
+{
+  "all_matched": true,
+  "checks": [
+    {
+      "matched": true,
+      "mismatches": [],
+      "product": "capsules",
+      "recomputed": {
+        "auroc": 0.9848333333333333,
+        "defective_total": 100,
+        "false_reject_rate": 0.016666666666666666,
+        "false_rejects": 1,
+        "fn": 38,
+        "fp": 1,
+        "good_total": 60,
+        "missed_defect_rate": 0.38,
+        "missed_defects": 38,
+        "tn": 59,
+        "tp": 62
+      },
+      "seed": 0
+    },
+    {
+      "matched": true,
+      "mismatches": [],
+      "product": "capsules",
+      "recomputed": {
+        "auroc": 0.9826666666666667,
+        "defective_total": 100,
+        "false_reject_rate": 0.03333333333333333,
+        "false_rejects": 2,
+        "fn": 12,
+        "fp": 2,
+        "good_total": 60,
+        "missed_defect_rate": 0.12,
+        "missed_defects": 12,
+        "tn": 58,
+        "tp": 88
+      },
+      "seed": 1
+    },
+    {
+      "matched": true,
+      "mismatches": [],
+      "product": "capsules",
+      "recomputed": {
+        "auroc": 0.979,
+        "defective_total": 100,
+        "false_reject_rate": 0.05,
+        "false_rejects": 3,
+        "fn": 15,
+        "fp": 3,
+        "good_total": 60,
+        "missed_defect_rate": 0.15,
+        "missed_defects": 15,
+        "tn": 57,
+        "tp": 85
+      },
+      "seed": 2
+    },
+    {
+      "matched": true,
+      "mismatches": [],
+      "product": "pcb1",
+      "recomputed": {
+        "auroc": 0.9683,
+        "defective_total": 100,
+        "false_reject_rate": 0.06,
+        "false_rejects": 6,
+        "fn": 15,
+        "fp": 6,
+        "good_total": 100,
+        "missed_defect_rate": 0.15,
+        "missed_defects": 15,
+        "tn": 94,
+        "tp": 85
+      },
+      "seed": 0
+    },
+    {
+      "matched": true,
+      "mismatches": [],
+      "product": "pcb1",
+      "recomputed": {
+        "auroc": 0.974,
+        "defective_total": 100,
+        "false_reject_rate": 0.1,
+        "false_rejects": 10,
+        "fn": 8,
+        "fp": 10,
+        "good_total": 100,
+        "missed_defect_rate": 0.08,
+        "missed_defects": 8,
+        "tn": 90,
+        "tp": 92
+      },
+      "seed": 1
+    },
+    {
+      "matched": true,
+      "mismatches": [],
+      "product": "pcb1",
+      "recomputed": {
+        "auroc": 0.9692,
+        "defective_total": 100,
+        "false_reject_rate": 0.18,
+        "false_rejects": 18,
+        "fn": 3,
+        "fp": 18,
+        "good_total": 100,
+        "missed_defect_rate": 0.03,
+        "missed_defects": 3,
+        "tn": 82,
+        "tp": 97
+      },
+      "seed": 2
+    }
+  ],
+  "n_groups_checked": 6,
+  "tol": 1e-09
+}

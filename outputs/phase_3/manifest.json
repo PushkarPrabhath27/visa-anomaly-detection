@@ -1,0 +1,120 @@
+{
+  "config_hash": "29923e2d9c0fe95ab63d5dade8e30a98fc88e31940dbbd30ec221bef0d2fae49",
+  "env_versions": {
+    "imagehash": "4.3.2",
+    "matplotlib": "3.10.0",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "pillow": "13.0.0",
+    "python": "3.13.16",
+    "pyyaml": "6.0.3",
+    "scipy": "1.16.3",
+    "timm": "1.0.30",
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130"
+  },
+  "file_count": 24,
+  "files": {
+    "confusion_matrices.png": {
+      "sha256": "5fd7daf4688ce86044ec6a5b098b8e1095e81c621629aeea9c60bfe5c2b44268",
+      "size_bytes": 92026
+    },
+    "heatmaps/capsules_seed0_defective_highest_1.png": {
+      "sha256": "c617007cdd5354b3e04ed6a7ddf71cf310d3072b95ef3144c3d2b37120ec58af",
+      "size_bytes": 408054
+    },
+    "heatmaps/capsules_seed0_defective_highest_2.png": {
+      "sha256": "f57dcae759aed3d555804758f7b0d0396d1eeb3be55c6921d6069c7431f6143d",
+      "size_bytes": 393772
+    },
+    "heatmaps/capsules_seed0_defective_median_1.png": {
+      "sha256": "b95c01c9d9d76f4f6ab441107584c58b5bd201548d43e773920fbf233088976f",
+      "size_bytes": 419362
+    },
+    "heatmaps/capsules_seed0_defective_median_2.png": {
+      "sha256": "aac0deb724ce95e795370b55fbd916e409700784f583932785e9a6aaabfa76f5",
+      "size_bytes": 436754
+    },
+    "heatmaps/capsules_seed0_good_highest_1.png": {
+      "sha256": "d6c7d1fad93ebd14e5332fa7fccfee56f9c11dcff91fbbcb90e367c013f40727",
+      "size_bytes": 423032
+    },
+    "heatmaps/capsules_seed0_good_highest_2.png": {
+      "sha256": "cc96b6624977ff011ad10a59aec8a6267b5896811c06d77d6b7585e494087b09",
+      "size_bytes": 418071
+    },
+    "heatmaps/capsules_seed0_good_lowest_1.png": {
+      "sha256": "8a64f085813a6e457e14ccc1a4045214ac6bc39c59959f4cbf10e89ac08901fd",
+      "size_bytes": 431243
+    },
+    "heatmaps/capsules_seed0_good_lowest_2.png": {
+      "sha256": "0176de4d70b3783853b54300c4390dc8d0bfa40574f0da8f4070431d4a13bb91",
+      "size_bytes": 426734
+    },
+    "heatmaps/pcb1_seed0_defective_highest_1.png": {
+      "sha256": "86eee129e085b8ac527a04a0b1a519d0e9e21cfa14775a565b7d8af170694125",
+      "size_bytes": 410060
+    },
+    "heatmaps/pcb1_seed0_defective_highest_2.png": {
+      "sha256": "d67a86d9436e7835e1b7aee54575278c7d6ace75af6628cb1ae7c616a46f01bd",
+      "size_bytes": 443417
+    },
+    "heatmaps/pcb1_seed0_defective_median_1.png": {
+      "sha256": "6454004470dc5d60f24162ce318f55eba37755839fe081d2bf260d6dccc44d86",
+      "size_bytes": 443851
+    },
+    "heatmaps/pcb1_seed0_defective_median_2.png": {
+      "sha256": "9da9d55af2106a283b129b37125d064c908612b5e751d0910e158ab723db793c",
+      "size_bytes": 457124
+    },
+    "heatmaps/pcb1_seed0_good_highest_1.png": {
+      "sha256": "16fafd8c580ca0aeee60a65361d83595803445e8c97702abbc430819b2895904",
+      "size_bytes": 457102
+    },
+    "heatmaps/pcb1_seed0_good_highest_2.png": {
+      "sha256": "a3599c8df20bed8640ccb9c1bff71511127c7cdc38e62ccaff1dff08b5c6cafa",
+      "size_bytes": 464319
+    },
+    "heatmaps/pcb1_seed0_good_lowest_1.png": {
+      "sha256": "495185683eb50b9bb23eb20698c9940ed8900dde4b59c78ef26eb53939131d91",
+      "size_bytes": 488572
+    },
+    "heatmaps/pcb1_seed0_good_lowest_2.png": {
+      "sha256": "803e60b92054fab18796b90ae0e2f627330a801809da352b159a895dd35dedfe",
+      "size_bytes": 476545
+    },
+    "metrics.csv": {
+      "sha256": "6227cf7ec152e0e30700b6629fa33923a74f179e93e6d3a8129d2b7f835893fe",
+      "size_bytes": 1121
+    },
+    "metrics_summary.csv": {
+      "sha256": "646990f567d3f99e0091d7df82ef7d95828215aead98881b6fd89df97af76e6b",
+      "size_bytes": 596
+    },
+    "per_image_scores.csv": {
+      "sha256": "3b0a143566e1aca17f9af49affeaebb9e517e3839148094783731258de283c3c",
+      "size_bytes": 99176
+    },
+    "roc_curves.png": {
+      "sha256": "2a7b06db79edcb38f398b38e34e450dd02fb86b07f75eb5a1f0485625876dbdc",
+      "size_bytes": 124134
+    },
+    "run_stats.json": {
+      "sha256": "7310637d05caf7d8979d7cdda81b0b59c16b1fae2e7821fd981d55f33c16ef3f",
+      "size_bytes": 2670
+    },
+    "score_histograms.png": {
+      "sha256": "8f7081d223a691240a6b2f89269824d96dc84941dc383b83cecb078663ba0d23",
+      "size_bytes": 118133
+    },
+    "verification.json": {
+      "sha256": "a80d880792f95bf185a6097b8c54681dfe50250a5b88a1ebc34626e5bbae6793",
+      "size_bytes": 2635
+    }
+  },
+  "meta": {
+    "config_locked_sha256": "29923e2d9c0fe95ab63d5dade8e30a98fc88e31940dbbd30ec221bef0d2fae49",
+    "phase": 3
+  },
+  "smoke_test": false
+}
