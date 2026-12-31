@@ -42,6 +42,7 @@ outputs/**/smoke_test/
 outputs/phase_1/duplicates_near.csv
 outputs/phase_1/contact_sheets/
 outputs/phase_1/splits/
+outputs/phase_2/memory_banks/
 
 # OS / Editor
 .DS_Store

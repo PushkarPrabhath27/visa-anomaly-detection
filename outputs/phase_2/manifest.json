@@ -1,0 +1,72 @@
+{
+  "config_hash": "29923e2d9c0fe95ab63d5dade8e30a98fc88e31940dbbd30ec221bef0d2fae49",
+  "env_versions": {
+    "imagehash": "4.3.2",
+    "matplotlib": "3.10.0",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "pillow": "13.0.0",
+    "python": "3.13.16",
+    "pyyaml": "6.0.3",
+    "scipy": "1.16.3",
+    "timm": "1.0.30",
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130"
+  },
+  "file_count": 12,
+  "files": {
+    "config_locked.sha256": {
+      "sha256": "9a0a8e895cfc0a80293a6c7b5f325cd1c245cc75841b0804fc2baaec64ee16d5",
+      "size_bytes": 85
+    },
+    "config_locked.yaml": {
+      "sha256": "29923e2d9c0fe95ab63d5dade8e30a98fc88e31940dbbd30ec221bef0d2fae49",
+      "size_bytes": 2561
+    },
+    "memory_banks/capsules_seed0.npz": {
+      "sha256": "cdc197f372c24d15c59c389a8f3fdbd4408dcb1752a60a90db10d5ce96f6b6e2",
+      "size_bytes": 14196413
+    },
+    "memory_banks/capsules_seed1.npz": {
+      "sha256": "aef494218c3db101d3efd044dc5164c284ab355ab8565668acae18258f7f2c00",
+      "size_bytes": 14195798
+    },
+    "memory_banks/capsules_seed2.npz": {
+      "sha256": "5a82c8c0c78421f526adf9a7508f1270583c1b80df14ea06acc35cbd17cfdbff",
+      "size_bytes": 14195482
+    },
+    "memory_banks/pcb1_seed0.npz": {
+      "sha256": "9e1f411d74fe5cc9902b3fa63d2a837898a15d0f372d29888e4bd50b71fbded6",
+      "size_bytes": 14192329
+    },
+    "memory_banks/pcb1_seed1.npz": {
+      "sha256": "50101be51bd9f9646c05f0b95405ac6f966f29af56d909a6e7fc65a7676e26f1",
+      "size_bytes": 14191345
+    },
+    "memory_banks/pcb1_seed2.npz": {
+      "sha256": "7bfe399a0c563b468607ce90b9a3da5e7920a694d6b2ae7980a33f1235dc5f9a",
+      "size_bytes": 14192021
+    },
+    "run_stats.json": {
+      "sha256": "e266b14b2f47f88c61541f3d0bd5fb23aa88c48eda5690a5f0935d77f6db9330",
+      "size_bytes": 7514
+    },
+    "thresholds.json": {
+      "sha256": "f1da80ef4d7da4850813200a17df21b582771d01349b7f8370f89f05207e41ae",
+      "size_bytes": 4830
+    },
+    "val_histograms.png": {
+      "sha256": "db373c1e601bc89775d23627b787a6c79738cdb0e2863d75a1ab487e2713ffa4",
+      "size_bytes": 144923
+    },
+    "val_scores.csv": {
+      "sha256": "40b1793084ef6b55787b776b5e5c60141e93cf3b8abda84319e3a426fc736cc2",
+      "size_bytes": 64212
+    }
+  },
+  "meta": {
+    "phase": 2,
+    "test_set_sealed": true
+  },
+  "smoke_test": false
+}

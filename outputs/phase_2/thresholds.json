@@ -1,0 +1,210 @@
+{
+  "capsules": {
+    "seed0": {
+      "n": 108,
+      "primary": {
+        "clamped": false,
+        "k": 104,
+        "k_raw": 104,
+        "n": 108,
+        "target_fpr": 0.05,
+        "threshold": 0.5386430178369794,
+        "warning": null
+      },
+      "reliability_warnings": [
+        "Secondary FPR=0.01 on n=108 validation images is noisy (only ~1-2 images in the upper tail)."
+      ],
+      "secondary": {
+        "0.01": {
+          "clamped": false,
+          "k": 108,
+          "k_raw": 108,
+          "n": 108,
+          "target_fpr": 0.01,
+          "threshold": 0.6024571010044643,
+          "warning": null
+        },
+        "0.10": {
+          "clamped": false,
+          "k": 99,
+          "k_raw": 99,
+          "n": 108,
+          "target_fpr": 0.1,
+          "threshold": 0.49603995851108007,
+          "warning": null
+        }
+      }
+    },
+    "seed1": {
+      "n": 108,
+      "primary": {
+        "clamped": false,
+        "k": 104,
+        "k_raw": 104,
+        "n": 108,
+        "target_fpr": 0.05,
+        "threshold": 0.5012095315115792,
+        "warning": null
+      },
+      "reliability_warnings": [
+        "Secondary FPR=0.01 on n=108 validation images is noisy (only ~1-2 images in the upper tail)."
+      ],
+      "secondary": {
+        "0.01": {
+          "clamped": false,
+          "k": 108,
+          "k_raw": 108,
+          "n": 108,
+          "target_fpr": 0.01,
+          "threshold": 0.524191757610866,
+          "warning": null
+        },
+        "0.10": {
+          "clamped": false,
+          "k": 99,
+          "k_raw": 99,
+          "n": 108,
+          "target_fpr": 0.1,
+          "threshold": 0.48900017823491776,
+          "warning": null
+        }
+      }
+    },
+    "seed2": {
+      "n": 108,
+      "primary": {
+        "clamped": false,
+        "k": 104,
+        "k_raw": 104,
+        "n": 108,
+        "target_fpr": 0.05,
+        "threshold": 0.5019783845969609,
+        "warning": null
+      },
+      "reliability_warnings": [
+        "Secondary FPR=0.01 on n=108 validation images is noisy (only ~1-2 images in the upper tail)."
+      ],
+      "secondary": {
+        "0.01": {
+          "clamped": false,
+          "k": 108,
+          "k_raw": 108,
+          "n": 108,
+          "target_fpr": 0.01,
+          "threshold": 0.608984785420554,
+          "warning": null
+        },
+        "0.10": {
+          "clamped": false,
+          "k": 99,
+          "k_raw": 99,
+          "n": 108,
+          "target_fpr": 0.1,
+          "threshold": 0.48331961376326427,
+          "warning": null
+        }
+      }
+    }
+  },
+  "pcb1": {
+    "seed0": {
+      "n": 181,
+      "primary": {
+        "clamped": false,
+        "k": 173,
+        "k_raw": 173,
+        "n": 181,
+        "target_fpr": 0.05,
+        "threshold": 0.46252155496228126,
+        "warning": null
+      },
+      "reliability_warnings": [],
+      "secondary": {
+        "0.01": {
+          "clamped": false,
+          "k": 181,
+          "k_raw": 181,
+          "n": 181,
+          "target_fpr": 0.01,
+          "threshold": 0.5643904497546535,
+          "warning": null
+        },
+        "0.10": {
+          "clamped": false,
+          "k": 164,
+          "k_raw": 164,
+          "n": 181,
+          "target_fpr": 0.1,
+          "threshold": 0.4406367588427759,
+          "warning": null
+        }
+      }
+    },
+    "seed1": {
+      "n": 181,
+      "primary": {
+        "clamped": false,
+        "k": 173,
+        "k_raw": 173,
+        "n": 181,
+        "target_fpr": 0.05,
+        "threshold": 0.4444959528984562,
+        "warning": null
+      },
+      "reliability_warnings": [],
+      "secondary": {
+        "0.01": {
+          "clamped": false,
+          "k": 181,
+          "k_raw": 181,
+          "n": 181,
+          "target_fpr": 0.01,
+          "threshold": 0.5863045367502397,
+          "warning": null
+        },
+        "0.10": {
+          "clamped": false,
+          "k": 164,
+          "k_raw": 164,
+          "n": 181,
+          "target_fpr": 0.1,
+          "threshold": 0.43446997384871205,
+          "warning": null
+        }
+      }
+    },
+    "seed2": {
+      "n": 181,
+      "primary": {
+        "clamped": false,
+        "k": 173,
+        "k_raw": 173,
+        "n": 181,
+        "target_fpr": 0.05,
+        "threshold": 0.4328305375191473,
+        "warning": null
+      },
+      "reliability_warnings": [],
+      "secondary": {
+        "0.01": {
+          "clamped": false,
+          "k": 181,
+          "k_raw": 181,
+          "n": 181,
+          "target_fpr": 0.01,
+          "threshold": 0.5850593005457232,
+          "warning": null
+        },
+        "0.10": {
+          "clamped": false,
+          "k": 164,
+          "k_raw": 164,
+          "n": 181,
+          "target_fpr": 0.1,
+          "threshold": 0.42235310808304816,
+          "warning": null
+        }
+      }
+    }
+  }
+}

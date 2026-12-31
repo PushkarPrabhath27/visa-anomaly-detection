@@ -1,0 +1,126 @@
+project:
+  name: visa-anomaly-detection
+  products:
+  - pcb1
+  - capsules
+  seeds:
+  - 0
+  - 1
+  - 2
+dataset:
+  repo_url: https://github.com/amazon-science/spot-diff
+  repo_commit: 2a692ab
+  archive_url: https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar
+  archive_filename: VisA_20220922.tar
+  split_csv_relpath: split_csv/1cls.csv
+  image_anno_relpath: image_anno.csv
+  expected_counts:
+    pcb1:
+      train_good: 904
+      test_good: 100
+      test_defective: 100
+      total: 1104
+      train_split: 723
+      val_split: 181
+    capsules:
+      train_good: 542
+      test_good: 60
+      test_defective: 100
+      total: 702
+      train_split: 434
+      val_split: 108
+splits:
+  train_fraction: 0.8
+  val_fraction: 0.2
+  output_dir: splits
+duplicate_audit:
+  phash_hash_size: 8
+  phash_candidate_hamming_threshold: 8
+  dino_embed_img_size: 518
+  embedding_topk_neighbors: 10
+  contact_sheet_pairs_per_combo: 12
+  pixel_verify_mae_threshold: 2.0
+model:
+  backbone_name: vit_small_patch14_dinov2.lvd142m
+  pretrained: true
+  dynamic_img_size: true
+  patch_size: 14
+  embedding_dim: 384
+  device: cuda
+  amp_dtype: float16
+  fp32_fallback_on_nonfinite: true
+preprocessing:
+  shorter_side: 672
+  size_multiple: 14
+  center_crop: false
+  imagenet_mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  imagenet_std:
+  - 0.229
+  - 0.224
+  - 0.225
+memory_bank:
+  l2_normalize: true
+  max_patches_per_image: 256
+  coreset_size: 20000
+  distance_metric: euclidean
+  distance_chunk_size: 4096
+scoring:
+  top_fraction: 0.01
+  higher_is_more_anomalous: true
+threshold:
+  primary_target_fpr: 0.05
+  secondary_target_fprs:
+  - 0.01
+  - 0.1
+  rule: ceil((n + 1) * (1 - target_fpr))
+  k_overflow_policy: clamp_to_n_with_warning
+metrics:
+  bootstrap_resamples: 10000
+  bootstrap_ci_level: 0.95
+  sanity_alarm_auroc_low: 0.6
+  sanity_alarm_auroc_high: 0.999
+robustness:
+  brightness_factors:
+  - 0.5
+  - 0.7
+  - 1.3
+  - 1.5
+  gaussian_blur_sigmas:
+  - 1.0
+  - 2.0
+  - 4.0
+failure_analysis:
+  min_cases: 5
+  target_cases: 8
+smoke_test:
+  images_per_split: 8
+  max_patches_per_image: 32
+  coreset_size: 128
+  bootstrap_resamples: 200
+  output_subdir: smoke_test
+phase2_lock:
+  source_config_sha256: 7b20ddb3b6615c2d075cc27d6ece8104a5b80fe0ef2cc7e9895540eedb20a920
+  smoke_test: false
+  test_set_sealed: true
+  memory_bank_shapes:
+    capsules_seed0:
+    - 20000
+    - 384
+    capsules_seed1:
+    - 20000
+    - 384
+    capsules_seed2:
+    - 20000
+    - 384
+    pcb1_seed0:
+    - 20000
+    - 384
+    pcb1_seed1:
+    - 20000
+    - 384
+    pcb1_seed2:
+    - 20000
+    - 384
