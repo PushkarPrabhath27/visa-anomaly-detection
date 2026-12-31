@@ -200,19 +200,6 @@ def collect_hardware_info() -> dict[str, Any]:
     return info
 
 
-def _looks_like_data_root(
-    candidate: Path,
-    split_csv_relpath: str,
-    products: Sequence[str],
-) -> bool:
-    """Return True if ``candidate`` contains the split CSV or all product dirs."""
-    if (candidate / split_csv_relpath).is_file():
-        return True
-    if products and all((candidate / prod).is_dir() for prod in products):
-        return True
-    return False
-
-
 def discover_data_root(
     search_roots: Sequence[str | Path],
     split_csv_relpath: str,

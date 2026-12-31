@@ -18,6 +18,23 @@ EMBEDDED_SRC_FILES: tuple[str, ...] = (
     "src/data_check.py",
 )
 
+PHASE2_SRC_FILES: tuple[str, ...] = (
+    "src/__init__.py",
+    "src/utils.py",
+    "src/model.py",
+    "src/threshold.py",
+    "src/baseline.py",
+)
+
+PHASE2_SPLIT_FILES: tuple[str, ...] = (
+    "splits/pcb1_seed0.csv",
+    "splits/pcb1_seed1.csv",
+    "splits/pcb1_seed2.csv",
+    "splits/capsules_seed0.csv",
+    "splits/capsules_seed1.csv",
+    "splits/capsules_seed2.csv",
+)
+
 
 def _lines(source: str) -> list[str]:
     """Convert a text block into notebook source lines preserving trailing newlines."""
@@ -247,10 +264,182 @@ def build_phase1_notebook() -> Path:
     return out_path
 
 
+def build_phase2_notebook() -> Path:
+    """Build ``notebooks/02_baseline.ipynb`` as a self-contained notebook."""
+    cells: list[dict[str, Any]] = [
+        _markdown_cell(
+            "# Phase 2 — Frozen DINOv2 Patch-NN Baseline & Conformal Thresholding\n\n"
+            "Run this notebook first with `SMOKE_TEST = True` on a Kaggle GPU (`GPU T4 x2`). "
+            "Once it completes cleanly, change `SMOKE_TEST = False` and use **Save Version → Save & Run All**.\n\n"
+            "- **Test set is strictly sealed**: Phase 2 never opens any test image or reads any test label.\n"
+            "- Uses frozen `timm` `vit_small_patch14_dinov2.lvd142m` patch features (`dynamic_img_size=True`).\n"
+            "- Embeds all 6 immutable Phase 1 split CSVs (`pcb1`/`capsules`, seeds `0, 1, 2`).\n"
+            "- Never upgrades Kaggle's preinstalled PyTorch/torchvision.\n"
+            "- Smoke outputs go to a separate folder and `phase_2_smoke_outputs.zip`.\n"
+        ),
+        _code_cell(
+            "# === RUN SETTINGS ===\n"
+            "SMOKE_TEST = True  # Set to False for the real full Phase 2 run\n"
+            "ALLOW_DOWNLOAD = True  # Set False if attaching a Kaggle Dataset with no internet\n"
+        ),
+        _code_cell(
+            "# Install only missing lightweight packages (never upgrade PyTorch/torchvision).\n"
+            "import importlib.util\n"
+            "import subprocess\n"
+            "import sys\n\n"
+            "REQUIRED_LIGHT_PACKAGES = [\n"
+            "    ('yaml', 'PyYAML==6.0.2'),\n"
+            "    ('timm', 'timm==1.0.12'),\n"
+            "]\n"
+            "for mod_name, pip_spec in REQUIRED_LIGHT_PACKAGES:\n"
+            "    if importlib.util.find_spec(mod_name) is None:\n"
+            "        print(f'Installing missing package: {pip_spec}')\n"
+            "        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', pip_spec])\n"
+            "    else:\n"
+            "        print(f'Already installed: {mod_name}')\n"
+        ),
+        _markdown_cell(
+            "## Embedded config, immutable Phase 1 split CSVs, and source modules\n\n"
+            "These cells make the notebook self-contained so no extra Phase 1 attachment is needed."
+        ),
+        _embed_file_cell("config.yaml"),
+    ]
+
+    for rel_path in PHASE2_SPLIT_FILES:
+        cells.append(_embed_file_cell(rel_path))
+
+    for rel_path in PHASE2_SRC_FILES:
+        cells.append(_embed_file_cell(rel_path))
+
+    cells.append(
+        _code_cell(
+            "import json\n"
+            "import sys\n"
+            "import urllib.request\n"
+            "from pathlib import Path\n\n"
+            "if str(Path.cwd()) not in sys.path:\n"
+            "    sys.path.insert(0, str(Path.cwd()))\n\n"
+            "from src.utils import (\n"
+            "    collect_env_versions,\n"
+            "    collect_hardware_info,\n"
+            "    discover_data_root,\n"
+            "    load_config,\n"
+            "    safe_extract_visa_tar,\n"
+            ")\n\n"
+            "cfg = load_config('config.yaml')\n"
+            "products = cfg['project']['products']\n"
+            "split_csv_rel = cfg['dataset']['split_csv_relpath']\n"
+            "archive_url = cfg['dataset']['archive_url']\n"
+            "archive_name = cfg['dataset']['archive_filename']\n\n"
+            "print('Environment versions:', json.dumps(collect_env_versions(), indent=2))\n"
+            "print('Hardware info:', json.dumps(collect_hardware_info(), indent=2))\n"
+            "work_dir = Path.cwd()\n"
+            "search_roots = [Path('/kaggle/input'), Path('/kaggle/working'), work_dir]\n"
+            "extract_dir = work_dir / 'visa_extracted'\n"
+            "archive_path = None\n\n"
+            "data_root = discover_data_root(search_roots, split_csv_rel, products=products)\n"
+            "if data_root is None:\n"
+            "    for root in search_roots:\n"
+            "        if not root.exists():\n"
+            "            continue\n"
+            "        hits = sorted(root.rglob(archive_name))\n"
+            "        if hits:\n"
+            "            archive_path = hits[0]\n"
+            "            print('Found packed archive:', archive_path)\n"
+            "            break\n\n"
+            "if data_root is None and archive_path is None:\n"
+            "    if not ALLOW_DOWNLOAD:\n"
+            "        raise FileNotFoundError('VisA dataset not found and ALLOW_DOWNLOAD=False.')\n"
+            "    archive_path = work_dir / archive_name\n"
+            "    print(f'Downloading {archive_url} -> {archive_path} ...')\n"
+            "    urllib.request.urlretrieve(archive_url, archive_path)\n"
+            "    print(f'Downloaded {archive_path.stat().st_size / (1024**3):.2f} GB')\n\n"
+            "if data_root is None and archive_path is not None:\n"
+            "    print(f'Extracting {products} + metadata safely from {archive_path} -> {extract_dir} ...')\n"
+            "    extracted = safe_extract_visa_tar(archive_path, extract_dir, products)\n"
+            "    print(f'Extracted {len(extracted)} files.')\n"
+            "    data_root = extract_dir\n\n"
+            "assert data_root is not None, 'Failed to locate or extract VisA dataset.'\n"
+            "print('Using data_root:', data_root)\n"
+        )
+    )
+
+    cells.append(
+        _code_cell(
+            "from src.baseline import run_phase2\n\n"
+            "run_label = 'smoke' if SMOKE_TEST else 'full'\n"
+            "out_subdir = cfg['smoke_test']['output_subdir'] if SMOKE_TEST else 'phase_2'\n"
+            "output_dir = work_dir / 'outputs' / out_subdir\n"
+            "splits_dir = work_dir / 'splits'\n"
+            "zip_name = 'phase_2_smoke_outputs.zip' if SMOKE_TEST else 'phase_2_outputs.zip'\n"
+            "zip_path = work_dir / zip_name\n\n"
+            "stats = run_phase2(\n"
+            "    config_path=work_dir / 'config.yaml',\n"
+            "    data_root=data_root,\n"
+            "    splits_dir=splits_dir,\n"
+            "    output_dir=output_dir,\n"
+            "    zip_path=zip_path,\n"
+            "    smoke_test=SMOKE_TEST,\n"
+            "    use_torch_gpu=True,\n"
+            ")\n\n"
+            "print('\\n=== PHASE 2 SUMMARY ===')\n"
+            "print(f'Mode: {run_label.upper()} (smoke_test={SMOKE_TEST})')\n"
+            "print(f'Test set sealed: {stats[\"test_set_sealed\"]}')\n"
+            "print(f'Test rows excluded: {json.dumps(stats[\"test_rows_excluded_counts\"])}')\n"
+            "print(f'Source config SHA-256: {stats[\"source_config_sha256\"]}')\n"
+            "print(f'Locked config SHA-256: {stats[\"config_locked_sha256\"]}')\n"
+            "print(f'Memory bank shapes: {json.dumps(stats[\"memory_bank_shapes\"])}')\n"
+            "print(f'Memory bank total size: {stats[\"memory_bank_total_mb\"]:.2f} MB')\n"
+            "print(f'Product feature stats: {json.dumps(stats[\"product_feature_stats\"], indent=2)}')\n"
+            "for prod, seed_map in stats['thresholds'].items():\n"
+            "    for skey, tinfo in seed_map.items():\n"
+            "        p = tinfo['primary']\n"
+            "        print(f'  Threshold {prod} {skey}: n={p[\"n\"]} k={p[\"k\"]} thr={p[\"threshold\"]:.6f} (clamped={p[\"clamped\"]})')\n"
+            "print(f'Elapsed: {stats[\"elapsed_sec\"]:.1f} s')\n"
+            "if stats['peak_rss_mb'] is not None:\n"
+            "    print(f'Peak RAM (RSS): {stats[\"peak_rss_mb\"]:.1f} MB')\n"
+            "if stats['peak_gpu_vram_mb'] is not None:\n"
+            "    print(f'Peak GPU VRAM: {stats[\"peak_gpu_vram_mb\"]:.1f} MB')\n"
+            "print(f'Config lock written: config_locked.yaml and config_locked.sha256 inside {zip_path.name}')\n"
+            "print(f'Manifest written: manifest.json inside {zip_path.name}')\n"
+            "if SMOKE_TEST:\n"
+            "    print('Smoke isolation confirmed: wrote only to smoke_test/ and phase_2_smoke_outputs.zip; no real results overwritten.')\n"
+            "print(f'Output archive: {zip_path} ({zip_path.stat().st_size / (1024**2):.2f} MB)')\n"
+        )
+    )
+
+    for idx, cell in enumerate(cells):
+        cell["id"] = f"phase2_cell_{idx:02d}"
+
+    notebook: dict[str, Any] = {
+        "cells": cells,
+        "metadata": {
+            "kernelspec": {
+                "display_name": "Python 3",
+                "language": "python",
+                "name": "python3",
+            },
+            "language_info": {
+                "name": "python",
+                "version": "3.11",
+            },
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+
+    NOTEBOOKS_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = NOTEBOOKS_DIR / "02_baseline.ipynb"
+    out_path.write_text(json.dumps(notebook, indent=2), encoding="utf-8")
+    return out_path
+
+
 def main() -> None:
     """Build all configured notebooks."""
-    built = build_phase1_notebook()
-    print(f"Built {built}")
+    built_p1 = build_phase1_notebook()
+    print(f"Built {built_p1}")
+    built_p2 = build_phase2_notebook()
+    print(f"Built {built_p2}")
 
 
 if __name__ == "__main__":

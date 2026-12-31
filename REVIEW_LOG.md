@@ -70,3 +70,31 @@ Every phase passes through independent **Code Reviewer** and **ML Auditor** chec
   - Moved `dino_embed_img_size: 518` to `config.yaml`, passed mean/std/dim into `extract_dinov2_embeddings()` with dim assertion, recorded `audit_split_seed` and `alignment` in `duplicate_report.json`, added `image_size_summary_file` in `data_summary.json`, and clarified smoke zip path in `docs/kaggle_phase_1.md`.
 - **Re-Check Verdict:** `PASS` (`19 passed in 56.97s`, `NBFORMAT_VALIDATE_OK`, `ALL_EMBEDDED_MATCH: True`).
   - Remaining non-blocking `[MINOR]` note: unused helper `_looks_like_data_root()` in `src/utils.py` (safe to clean up in Phase 2).
+
+---
+
+## Phase 2 — Baseline Memory Banks, Validation Thresholds & Config Lock
+
+- **Date:** 2026-12-31
+- **Status:** `PASS` (both independent fresh-context reviewers passed; ready for user Kaggle run)
+- **Files reviewed:** `src/utils.py`, `src/model.py`, `src/threshold.py`, `src/baseline.py`, `tests/test_model.py`, `tests/test_threshold.py`, `tests/test_baseline.py`, `build_notebooks.py`, `notebooks/02_baseline.ipynb`, `docs/kaggle_phase_2.md`
+
+### ML Auditor Findings (subagent: `ml-auditor`, fresh context)
+- **Verdict:** `PASS` (0 CRITICAL, 0 MAJOR, 3 MINOR)
+  1. `[MINOR]` `src/baseline.py`: Validation cache uses `float16` while Phase 3 extracts test features in `float32` (~1e-3 L2 quantization diff). Will note explicitly in Phase 3 doc/audit.
+  2. `[MINOR]` `src/model.py`: `_greedy_kcenter_torch` used implicit `-1.0` sentinel instead of an explicit `selected_mask`.
+  3. `[MINOR]` `docs/kaggle_phase_2.md` vs `build_notebooks.py`: Notebook did not explicitly print `config_locked.yaml` and `config_locked.sha256` filenames in the final summary.
+
+### Code Reviewer Findings (subagent: `code-reviewer`, fresh context)
+- **Verdict:** `PASS` (0 CRITICAL, 0 MAJOR, 5 MINOR; `38 passed in 54.48s`)
+  1. `[MINOR]` CRLF vs LF line endings in embedded `splits/*.csv` (parsed identically by `csv.DictReader`).
+  2. `[MINOR]` Redundant CPU→GPU copy of `memory_bank` per validation image (fast on PCIe; optional optimization for Phase 3).
+  3. `[MINOR]` Python-loop inner chunking in `_greedy_kcenter_torch` (`~920k` launches for `pcb1`).
+  4. `[MINOR]` `load_dinov2_model` checked exact string `device != "cuda"` instead of `not device.startswith("cuda")`.
+  5. `[MINOR]` `run_phase2` length (~235 lines) & `.2f` FPR key formatting (non-blocking).
+
+### Fixes Applied After Review
+- `src/model.py`: Updated `_greedy_kcenter_torch` to use a single GPU `torch.matmul(feats, center)` op (replacing inner chunk loop) and explicit boolean `selected_mask`; updated `load_dinov2_model` to check `device.startswith("cuda")`.
+- `build_notebooks.py`: Added explicit `Config lock written: config_locked.yaml and config_locked.sha256 inside {zip_path.name}` print line in Phase 2 summary only; rebuilt both notebooks.
+- **Verification:** `pytest -v` -> **`38 passed in 74.88s`**; `notebooks/02_baseline.ipynb` `nbformat 4.5` (`warnings=error`) -> `OK`, executed end-to-end on fake data with **zero test images on disk** -> `END_TO_END_PHASE2_NOTEBOOK_OK | zip_entries: 13 | banks: 6 | locked_sha: 85576e32ffa9`.
+- **Not tested locally:** PyTorch / `timm` / CUDA GPU paths (no GPU/PyTorch locally); will be exercised first on Kaggle `GPU T4 x2` with `SMOKE_TEST = True`.
