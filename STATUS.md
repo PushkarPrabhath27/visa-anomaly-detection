@@ -5,15 +5,16 @@ Last updated: 2026-12-29
 ## Current Phase
 
 - **Phase 0: Research and Plan** — `APPROVED` (verified local & remote `HEAD` = `386c415`; both reviewers returned `PASS`).
-- **Phase 1: Kaggle Setup & Data Check** — `WAIT FOR USER` (code, 19 tests, self-contained `notebooks/01_data_check.ipynb`, and `docs/kaggle_phase_1.md` reviewed and passed by fresh ML Auditor & Code Reviewer; awaiting user's Kaggle smoke test and full run outputs).
+- **Phase 1: Kaggle Setup & Data Check** — `DONE` (real Kaggle `phase_1_outputs.zip` verified: `smoke_test=false`, 26/26 SHA-256 OK, `config_hash` exact match, 1,806 images checked, 0 exact / 0 verified near duplicates, contact sheets inspected visually, 6 fixed splits committed to `splits/`).
+- **Phase 2: Baseline & Threshold** — `IN PROGRESS` (building `src/model.py`, `src/threshold.py`, `src/baseline.py`, unit tests, `notebooks/02_baseline.ipynb`, and `docs/kaggle_phase_2.md`).
 
 ## Phase Summary
 
 | Phase | Deliverable | Gate Status | Notes |
 |---|---|---|---|
 | **Phase 0** | Research, `AGENTS.md`, `REQUIREMENTS.md`, `RESEARCH.md`, `DECISIONS.md`, `REVIEW_LOG.md`, `config.yaml`, `docs/explain.md`, repo scaffold | `APPROVED` | Committed & pushed as `386c415` |
-| **Phase 1** | `01_data_check.ipynb`, `docs/kaggle_phase_1.md`, fixed splits, duplicate audit, confounder check | `WAIT FOR USER` | Ready for Kaggle smoke test -> full run |
-| **Phase 2** | `02_baseline.ipynb`, memory banks, val scores, thresholds, `config_locked.yaml` + SHA-256 | `NOT STARTED` | Test set remains sealed |
+| **Phase 1** | `01_data_check.ipynb`, `docs/kaggle_phase_1.md`, fixed splits, duplicate audit, confounder check | `DONE` | Verified full Kaggle run (`phase_1_outputs.zip`); `image_anno.csv` absent from tar (check in Phase 4) |
+| **Phase 2** | `02_baseline.ipynb`, memory banks, val scores, thresholds, `config_locked.yaml` + SHA-256 | `IN PROGRESS` | Test set remains strictly sealed |
 | **Phase 3** | `03_evaluate.ipynb`, test scores, metrics, ROC/histograms/heatmaps, independent metric recomputation | `NOT STARTED` | Unseals test set after hash check |
 | **Phase 4** | `04_break_it.ipynb`, brightness/blur robustness, 5-8 failure cases + post-hoc diagnostic checks | `NOT STARTED` | Fixed memory bank & threshold |
 | **Phase 5** | `report/REPORT.md` (+ PDF), verdict, two-week plan, `README.md`, `docs/viva_prep.md`, final audit | `NOT STARTED` | Zero `PENDING` left at completion |

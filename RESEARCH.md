@@ -55,6 +55,12 @@ Verified on: **2026-12-29**
 
 ## 4. Python Environment Policy
 
+- **Verified Kaggle environment (from Phase 1 full run `data_summary.json`, 2026-12-31):**
+  - Hardware: `Tesla T4` x 2 (`gpu_count: 2`), `14.56 GB` usable VRAM per card, `4` CPUs, `31.35 GB` system RAM.
+  - Python `3.13.16`, `torch 2.11.0+cu130`, `torchvision 0.26.0+cu130`, `timm 1.0.30`, `numpy 2.1.3`, `scipy 1.16.3`, `pandas 2.3.3`, `matplotlib 3.10.0`, `pillow 13.0.0`, `imagehash 4.3.2`, `pyyaml 6.0.3`.
+  - Archive verified: `VisA_20220922.tar` (`1,929,840,640` bytes), SHA-256 `2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362`.
+  - `LICENSE-DATASET` confirmed `CC BY 4.0` (Attribution 4.0 International); `image_anno.csv` is **not** included inside the `.tar`.
+
 - Do **not** upgrade Kaggle's preinstalled PyTorch (`torch` / `torchvision`).
 - In Phase 1/2 notebooks, print installed versions of `python`, `torch`, `torchvision`, `timm`, `numpy`, `scipy`, `scikit-learn`, `Pillow`, `PyYAML`, `imagehash` (if used) and save them next to every result.
 - Install only missing lightweight packages with pinned versions (e.g., `imagehash` for perceptual hashing if not preinstalled on Kaggle).

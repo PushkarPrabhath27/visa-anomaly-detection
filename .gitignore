@@ -38,6 +38,11 @@ outputs/**/smoke_test/
 !report/**/.gitkeep
 !docs/**/.gitkeep
 
+# Large generated audit CSV & raw contact-sheet dumps (kept locally / in zip)
+outputs/phase_1/duplicates_near.csv
+outputs/phase_1/contact_sheets/
+outputs/phase_1/splits/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

@@ -1,0 +1,67 @@
+{
+  "audit_split_seed": 0,
+  "contact_sheets": [
+    "contact_sheets/capsules_test_vs_test.png",
+    "contact_sheets/capsules_test_vs_train.png",
+    "contact_sheets/capsules_test_vs_val.png",
+    "contact_sheets/capsules_train_vs_train.png",
+    "contact_sheets/capsules_train_vs_val.png",
+    "contact_sheets/capsules_val_vs_val.png",
+    "contact_sheets/pcb1_test_vs_test.png",
+    "contact_sheets/pcb1_test_vs_train.png",
+    "contact_sheets/pcb1_test_vs_val.png",
+    "contact_sheets/pcb1_train_vs_train.png",
+    "contact_sheets/pcb1_train_vs_val.png",
+    "contact_sheets/pcb1_val_vs_val.png"
+  ],
+  "counts": {
+    "cross_split_trainval_test_exact": 0,
+    "cross_split_trainval_test_verified_near": 0,
+    "embedding_candidates": 14030,
+    "exact_by_class_combo": {},
+    "exact_by_split_combo": {},
+    "exact_file_pairs": 0,
+    "exact_pixel_pairs": 0,
+    "exact_unique_pairs": 0,
+    "merged_candidates": 238849,
+    "phash_candidates": 230667,
+    "total_images_audited": 1806,
+    "verified_near_duplicates": 0,
+    "within_test_exact": 0,
+    "within_test_verified_near": 0
+  },
+  "cross_split_pairs_for_policy": [],
+  "distance_distributions": {
+    "embedding_nn1_cosine": {
+      "count": 1806,
+      "max": 0.09944254159927368,
+      "median": 0.008943170309066772,
+      "min": 0.0008285641670227051,
+      "p25": 0.00767691433429718,
+      "p5": 0.005954280495643616,
+      "p75": 0.010107055306434631,
+      "p95": 0.013096287846565247
+    },
+    "phash_hamming": {
+      "count": 854907,
+      "max": 46.0,
+      "median": 20.0,
+      "min": 0.0,
+      "p25": 8.0,
+      "p5": 4.0,
+      "p75": 24.0,
+      "p95": 28.0
+    }
+  },
+  "exact_pairs": [],
+  "rule": {
+    "alignment": "none (resized 256x256)",
+    "embedding_status": "computed",
+    "embedding_topk_neighbors": 10,
+    "exact": "file_sha256 or pixel_sha256 (RGB + shape)",
+    "phash_candidate_hamming_threshold": 8,
+    "phash_hash_size": 8,
+    "pixel_verify_mae_threshold": 2.0
+  },
+  "verified_near_pairs": []
+}
