@@ -168,3 +168,19 @@ Every phase passes through independent **Code Reviewer** and **ML Auditor** chec
   - `pcb1` and `capsules` are never averaged into one headline number.
   - All 5 MINOR items fixed: notebook filenames in `REPORT.md` §12, `MiB/MB` clarification in `viva_prep.md` Q8, `20:1` baseline cost ratio in `viva_prep.md` Q19, `R1.4` note in `REQUIREMENTS.md`, and `(from heatmap PNG)` attribution for peak-patch values in `REPORT.md` §9.
   - `report/REPORT.pdf` regenerated cleanly after §9/§12 edits.
+
+---
+
+## Post-Delivery Outside-Review Fixes Audit
+
+- **Date:** 2026-12-31
+- **Status:** `PASS` (no retraining, no threshold changes, no baseline number changes)
+- **Auditor (`ml-auditor`, fresh context):** **`PASS`** (0 CRITICAL, 0 MAJOR, 2 minor polish items fixed)
+- **Fixes verified:**
+  1. `src/data_check.py`: Checks `{product}/image_anno.csv` before root fallback; added `src/defect_breakdown.py` + `tests/test_defect_breakdown.py` (multi-label safe); CPU-only fetch steps in `docs/kaggle_cpu_followup.md`.
+  2. `report/REPORT.md`, `README.md`, `docs/viva_prep.md`: Labelled `896 px` post-hoc check **inconclusive** (cross-resolution confound; good scores also rose); labelled untested failure causes as **hypotheses**.
+  3. Re-opened all 8 failure PNGs at high res and updated `REPORT.md` §9 (including Case #8's large far-left background cloth hotspot `xy ≈ [2, 27]`).
+  4. `src/break_it.py`: `save_failure_case_figure()` maps nonzero GT mask pixels to white `255` + pixel-verified regression test in `tests/test_break_it.py`.
+  5. Added `.gitattributes` enforcing `eol=lf` for `splits/*.csv`, normalized local CSVs to LF, documented canonical LF SHA-256 hashes in `REPORT.md` §3, and verified 6/6 exact on-disk matches.
+  6. Removed unsourced consumer-electronics/pharma claim, clarified contact sheets are gitignored under `D16` (and annotated `REQUIREMENTS.md` `R1.7`), and stated unaligned near-duplicate verification caveat.
+- **Verification:** `pytest -v` -> **`66 passed in 91.18s`** + strengthened mask binarization test **`1 passed in 2.88s`**; `report/REPORT.pdf` regenerated (`7,960,360` bytes); all 4 notebooks rebuilt.

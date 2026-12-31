@@ -271,3 +271,45 @@ def test_compute_mask_stats_preserves_single_pixel_defect_on_large_mask(tmp_path
     assert stats["defect_patches"] == 1
     assert stats["hottest_patch_xy"] == [0, 0]
     assert stats["hottest_patch_in_mask"] is True
+
+
+def test_save_failure_case_figure_binarizes_low_value_mask(tmp_path: Path) -> None:
+    """VisA masks use raw 0/1 indices; failure figures must display any nonzero pixel as white."""
+    from src.break_it import save_failure_case_figure
+
+    img_path = tmp_path / "img.png"
+    mask_path = tmp_path / "mask.png"
+    Image.fromarray(np.full((40, 40, 3), 100, dtype=np.uint8)).save(img_path)
+    mask = np.zeros((40, 40), dtype=np.uint8)
+    mask[10:30, 10:30] = 1  # raw VisA 0/1 value (visually invisible without binarization)
+    Image.fromarray(mask, mode="L").save(mask_path)
+
+    out_png = tmp_path / "fig.png"
+    save_failure_case_figure(
+        image_path=img_path,
+        condition_spec={"name": "clean", "condition_type": "clean", "params": {}},
+        patch_dists=np.linspace(0.1, 0.9, 16, dtype=np.float32),
+        grid_hw=(4, 4),
+        mask_path=mask_path,
+        metadata={
+            "product": "pcb1",
+            "seed": 0,
+            "condition": "clean",
+            "error_type": "FN",
+            "score": 0.4,
+            "threshold": 0.5,
+            "margin": 0.1,
+            "defect_px": 400,
+            "defect_patches": 4,
+            "hottest_patch_in_mask": True,
+        },
+        out_path=out_png,
+    )
+    assert out_png.is_file() and out_png.stat().st_size > 1000
+    # Verify the right-hand mask panel actually renders pure white defect pixels (>= 250).
+    with Image.open(out_png) as fig_im:
+        arr = np.asarray(fig_im.convert("L"))
+    h, w = arr.shape
+    mask_panel_center = arr[int(h * 0.45) : int(h * 0.70), int(w * 0.75) : int(w * 0.90)]
+    assert int(mask_panel_center.max()) >= 250
+    assert int(mask_panel_center.min()) <= 5

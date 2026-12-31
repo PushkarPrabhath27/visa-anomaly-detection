@@ -1,0 +1,6 @@
+# Ensure fixed split CSVs always keep identical LF line endings across Windows and Linux
+splits/*.csv text eol=lf
+config_locked.yaml text eol=lf
+config_locked.sha256 text eol=lf
+*.py text eol=lf
+*.md text eol=lf

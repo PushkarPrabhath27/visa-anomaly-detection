@@ -318,9 +318,11 @@ def save_failure_case_figure(
 
     if mask_path is not None and Path(mask_path).is_file():
         with Image.open(mask_path) as m_img:
-            m_disp = m_img.convert("L").resize((disp_w, disp_h), resample=Image.Resampling.NEAREST)
+            # Map any nonzero mask pixel (VisA masks use 0/1 or low indices) to white (255) for visibility.
+            m_bin = (np.asarray(m_img.convert("L")) > 0).astype(np.uint8) * 255
+            m_disp = Image.fromarray(m_bin, mode="L").resize((disp_w, disp_h), resample=Image.Resampling.NEAREST)
         axes[2].imshow(np.asarray(m_disp), cmap="gray", vmin=0, vmax=255)
-        axes[2].set_title("GT Defect Mask", fontsize=8)
+        axes[2].set_title("GT Defect Mask (binarized)", fontsize=8)
     else:
         axes[2].text(0.5, 0.5, "No GT mask\n(good or missing)", ha="center", va="center", fontsize=9)
         axes[2].set_facecolor("#f0f0f0")

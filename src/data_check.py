@@ -97,27 +97,38 @@ def _extract_defect_types(
     products: Sequence[str],
     out_csv: Path,
 ) -> dict[str, Any]:
-    """Parse defect types from ``image_anno.csv`` if present and write ``defect_types.csv``."""
-    anno_path = data_root / Path(*image_anno_relpath.split("/"))
+    """Parse defect types from ``{product}/image_anno.csv`` (or root fallback)."""
     out_csv.parent.mkdir(parents=True, exist_ok=True)
-
-    if not anno_path.is_file():
-        with out_csv.open("w", encoding="utf-8", newline="") as fh:
-            writer = csv.writer(fh)
-            writer.writerow(["product", "label", "count"])
-        return {"status": "missing", "path": str(anno_path), "counts": {}}
-
     allowed = set(products)
     type_counts: dict[str, Counter[str]] = defaultdict(Counter)
-    with anno_path.open("r", encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh)
-        for row in reader:
-            img_path = str(row.get("image", "")).strip().replace("\\", "/")
-            product = img_path.split("/")[0] if img_path else ""
-            if product not in allowed:
-                continue
-            raw_label = str(row.get("label", "")).strip() or "unknown"
-            type_counts[product][raw_label] += 1
+    found_paths: list[str] = []
+
+    # Official VisA layout stores annotations per product: {product}/image_anno.csv.
+    for product in products:
+        prod_anno = data_root / product / "image_anno.csv"
+        if not prod_anno.is_file():
+            continue
+        found_paths.append(str(prod_anno))
+        with prod_anno.open("r", encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            for row in reader:
+                raw_label = str(row.get("label", "")).strip() or "unknown"
+                type_counts[product][raw_label] += 1
+
+    # Fallback: root-level image_anno.csv (if a repackaged archive provides one).
+    if not found_paths:
+        anno_path = data_root / Path(*image_anno_relpath.split("/"))
+        if anno_path.is_file():
+            found_paths.append(str(anno_path))
+            with anno_path.open("r", encoding="utf-8", newline="") as fh:
+                reader = csv.DictReader(fh)
+                for row in reader:
+                    img_path = str(row.get("image", "")).strip().replace("\\", "/")
+                    product = img_path.split("/")[0] if img_path else ""
+                    if product not in allowed:
+                        continue
+                    raw_label = str(row.get("label", "")).strip() or "unknown"
+                    type_counts[product][raw_label] += 1
 
     with out_csv.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
@@ -126,9 +137,14 @@ def _extract_defect_types(
             for label_name, cnt in sorted(type_counts[product].items()):
                 writer.writerow([product, label_name, cnt])
 
+    if not found_paths:
+        checked = [str(data_root / p / "image_anno.csv") for p in products]
+        checked.append(str(data_root / Path(*image_anno_relpath.split("/"))))
+        return {"status": "missing", "paths_checked": checked, "counts": {}}
+
     return {
         "status": "found",
-        "path": str(anno_path),
+        "paths": found_paths,
         "counts": {prod: dict(sorted(c.items())) for prod, c in sorted(type_counts.items())},
     }
 
