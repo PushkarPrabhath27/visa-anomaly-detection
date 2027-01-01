@@ -1,0 +1,15 @@
+product,exact_label_combo,total,s0_missed,s1_missed,s2_missed
+capsules,bubble,30,12,4,5
+capsules,bubble+discolor,15,14,7,7
+capsules,bubble+discolor+leak+misshape+scratch,28,2,1,2
+capsules,bubble+discolor+leak+scratch,12,0,0,0
+capsules,bubble+discolor+scratch,15,10,0,1
+pcb1,bent,14,1,0,0
+pcb1,bent+melt,1,0,0,0
+pcb1,melt,46,10,4,1
+pcb1,melt+missing,1,0,0,0
+pcb1,melt+missing+scratch,1,0,0,0
+pcb1,melt+scratch,5,0,0,0
+pcb1,missing,17,4,4,2
+pcb1,missing+scratch,1,0,0,0
+pcb1,scratch,14,0,0,0

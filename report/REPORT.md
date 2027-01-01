@@ -20,6 +20,7 @@
 ## 2. Data Source, Licence & Counts
 
 **Data source (verified in Phase 1 `outputs/phase_1/data_summary.json`):**
+
 - Official repository: `https://github.com/amazon-science/spot-diff` (commit `2a692ab`), split file `split_csv/1cls.csv` (strictly one-class: good images only in training; never `2cls_*`).
 - Direct archive: `https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar`
   - Filename: `VisA_20220922.tar`
@@ -130,6 +131,7 @@ To decide "reject" vs. "pass" with **zero test leakage**, we used a distribution
 Independent recomputation (`src/verify_metrics.py` → `outputs/phase_3/verification.json`) confirmed **`all_matched: true`** across all 6 product/seed groups (tolerance `1e-9`). No sanity alarms fired (`outputs/phase_3/run_stats.json`).
 
 **How to read the two uncertainty ranges:**
+
 - **Seed spread** (`std`, `[min, max]` across seeds `0, 1, 2`) measures how much the result changes when *different normal images* happen to land in train vs. validation (and therefore shift the threshold).
 - **Bootstrap 95% CI** (`10,000` random resamples of the test images) measures uncertainty from having a *small test set* for a fixed model and threshold. On **`capsules`**, there are only **`60` good test images**, so **every single false reject shifts the false-reject rate by `1/60 ≈ 1.7` percentage points (pp)**.
 
@@ -169,9 +171,31 @@ Independent recomputation (`src/verify_metrics.py` → `outputs/phase_3/verifica
 | `capsules` | `discolor` | `26/70` (`37.1%`) | `8/70` (`11.4%`) | `10/70` (`14.3%`) |
 | `capsules` | **`bubble`** *(all 100 def)* | **`38/100` (`38.0%`)** | **`12/100` (`12.0%`)** | **`15/100` (`15.0%`)** |
 
-*Takeaway:* On `pcb1`, **`missing`** components is consistently the hardest defect type across all three seeds (`10%–20%` missed), while **`scratch`** is caught `100%` of the time (`0/21` missed on every seed). On `capsules`, `leak` and `misshape` are reliably caught (`2.5%–7.1%` missed), whereas `bubble` (present on all 100 defective images) and `discolor` drive the seed-0 jump.
+*Takeaway & overlap caveat:* On `pcb1`, **`missing`** is consistently the hardest single defect type (`10%–20%` missed across seeds) and **`scratch`** is `0/21` (`0.0%`) missed on every seed. On **`capsules`**, **every single defective image carries `bubble` (`100/100`) and labels overlap heavily** — **zero** `leak`-only or `misshape`-only images exist (every `leak`/`misshape` image carries `4` or `5` simultaneous defects). Therefore per-type `capsules` rates are **not independent** and do **not** prove which individual defect caused detection or missed detection.
+
+**Exact label-combination breakdown (missed / total per seed)** (`outputs/followup_assets/missed_by_exact_combo.csv`):
+
+> *Small-group caveat:* Many exact label combinations have small sample sizes (e.g., `n = 1` on `pcb1` multi-label combos, `n = 12–15` on `capsules`), so individual combo percentages are noisy and limit strong conclusions.
+
+| Product | Exact label combination | Total (`n`) | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---:|---:|---:|---:|
+| `capsules` | `bubble` | 30 | `12/30` | `4/30` | `5/30` |
+| `capsules` | `bubble+discolor` | 15 | `14/15` | `7/15` | `7/15` |
+| `capsules` | `bubble+discolor+scratch` | 15 | `10/15` | `0/15` | `1/15` |
+| `capsules` | `bubble+discolor+leak+scratch` | 12 | `0/12` | `0/12` | `0/12` |
+| `capsules` | `bubble+discolor+leak+misshape+scratch` | 28 | `2/28` | `1/28` | `2/28` |
+| `pcb1` | `bent` | 14 | `1/14` | `0/14` | `0/14` |
+| `pcb1` | `bent+melt` | 1 | `0/1` | `0/1` | `0/1` |
+| `pcb1` | `melt` | 46 | `10/46` | `4/46` | `1/46` |
+| `pcb1` | `melt+missing` | 1 | `0/1` | `0/1` | `0/1` |
+| `pcb1` | `melt+missing+scratch` | 1 | `0/1` | `0/1` | `0/1` |
+| `pcb1` | `melt+scratch` | 5 | `0/5` | `0/5` | `0/5` |
+| `pcb1` | `missing` | 17 | `4/17` | `4/17` | `2/17` |
+| `pcb1` | `missing+scratch` | 1 | `0/1` | `0/1` | `0/1` |
+| `pcb1` | `scratch` | 14 | `0/14` | `0/14` | `0/14` |
 
 **Measured inference speed (single NVIDIA Tesla T4, `outputs/phase_3/run_stats.json`):**
+
 - **`pcb1`:** **`109.54 ms/image`** (`78.70 ms` feature extraction + `30.85 ms` nearest-neighbour scoring) ≈ **`9.1 images/sec`**.
 - **`capsules`:** **`119.95 ms/image`** (`85.89 ms` feature extraction + `34.06 ms` nearest-neighbour scoring) ≈ **`8.3 images/sec`**.
 - Phase 3 total runtime: `86.37 s` (peak VRAM `920.47 MB`, peak RSS `4,736.84 MB`).
@@ -181,6 +205,7 @@ Independent recomputation (`src/verify_metrics.py` → `outputs/phase_3/verifica
 ![Confusion Matrices](../outputs/phase_3/confusion_matrices.png)
 
 **Sample Phase 3 anomaly heatmaps (seed 0):**
+
 - `pcb1`: [defective highest](../outputs/phase_3/heatmaps/pcb1_seed0_defective_highest_1.png) · [defective median](../outputs/phase_3/heatmaps/pcb1_seed0_defective_median_1.png) · [good highest](../outputs/phase_3/heatmaps/pcb1_seed0_good_highest_1.png) · [good lowest](../outputs/phase_3/heatmaps/pcb1_seed0_good_lowest_1.png)
 - `capsules`: [defective highest](../outputs/phase_3/heatmaps/capsules_seed0_defective_highest_1.png) · [defective median](../outputs/phase_3/heatmaps/capsules_seed0_defective_median_1.png) · [good highest](../outputs/phase_3/heatmaps/capsules_seed0_good_highest_1.png) · [good lowest](../outputs/phase_3/heatmaps/capsules_seed0_good_lowest_1.png)
 
@@ -247,7 +272,7 @@ Following pre-locked rule `D14`, we selected the farthest error (`|score − thr
   ![Failure Case 4](../outputs/phase_4/failure_cases/04_capsules_seed2_blur_4.0_FP.png)
 - **#5 — `pcb1` seed 0 `clean` FN (`057.JPG`, official label: `missing`):** **2 of 4 header pins are missing** (`3,573 px`, `21 patches`). The hottest red dot sits on the grey cloth just to the right of the 2 remaining pins (outside the thin pin mask, `max = 0.574`, from heatmap PNG), with mild warming along the top PCB edge. *Hypothesis:* because empty cloth behind missing pins resembles normal background patches, patch nearest-neighbour matching may be blind to *structural absence*. `896 px` still missed it (`0.4531`, **inconclusive**).
   ![Failure Case 5](../outputs/phase_4/failure_cases/05_pcb1_seed0_clean_FN.png)
-- **#6 — `pcb1` seed 0 `blur_1.0` FN (`048.JPG`, official label: `missing`):** **1 of 4 header pins is missing** (`1,631 px`, `10 patches`, `top_frac_overlap = 0.0`). Warm orange/red hotspots appear along the **top border edge of the blue PCB** and bottom-left PCB corner rather than the missing pin (`max = 0.544`, from heatmap PNG). *Hypothesis:* same structural-absence blind spot as #5. `896 px` still missed it (`0.4503`, **inconclusive**).
+- **#6 — `pcb1` seed 0 `blur_1.0` FN (`048.JPG`, official label: `missing`):** **1 of 4 header pins is missing** (`1,631 px`, `10 patches`, `top_frac_overlap = 0.0`). **Important:** **`048.JPG` was also missed on the `clean` image** (`seed 0`: score `0.4341` vs. threshold `0.4625`; `seed 1`: `0.4386` vs. `0.4445`; caught on `seed 2`: `0.4386` vs. `0.4328`), so **blur did not cause this miss**. Warm orange/red hotspots appear along the **top border edge of the blue PCB** and bottom-left PCB corner rather than the missing pin (`max = 0.544`, from heatmap PNG). *Hypothesis:* same structural-absence blind spot as #5. `896 px` still missed it (`0.4503`, **inconclusive**).
   ![Failure Case 6](../outputs/phase_4/failure_cases/06_pcb1_seed0_blur_1.0_FN.png)
 - **#7 — `pcb1` seed 1 `clean` FP (`0694.JPG`):** Healthy PCB with a sharp bright crimson-red hotspot directly on a **curved black thread/wire debris** resting on the grey cloth beside the GND pin (`max = 0.753`, from heatmap PNG); the rest of the PCB stays cool blue/purple. Visually consistent with a foreign-object background anomaly rather than a defective PCB.
   ![Failure Case 7](../outputs/phase_4/failure_cases/07_pcb1_seed1_clean_FP.png)
@@ -268,6 +293,7 @@ Following pre-locked rule `D14`, we selected the farthest error (`|score − thr
 ### Cost Assumption & Sensitivity Check (`DECISIONS.md` D17)
 
 Because no factory SLA was preset, we state an explicit **baseline cost assumption**:
+
 - **Defect prevalence:** `1%` (`990` good parts and `10` defective parts per `1,000` inspected).
 - **Unit cost:** 1 false reject (manual re-check / scrap) = `1` cost unit (`C_FR = 1`).
 - **Baseline ratio:** 1 missed defect costs **`20×`** a false reject (`C_missed : C_FR = 20 : 1`, an **illustrative assumption** — no factory cost sheet was provided).
@@ -285,6 +311,7 @@ Formula per `1,000` inspected parts: `Expected cost = (990 × FRR × 1) + (10 ×
 | `capsules` | `100 : 1` | `33.0` | `2.17` | **`249.7`** | `1,000.0` | Unacceptable unattended: `2.17` escaped defects per `1,000` (up to `3.8` on seed 0) is too risky. |
 
 **Practical deployment constraints:**
+
 - **Speed:** `109.5 ms/image` (`pcb1`, ~`9.1 img/s`) and `120.0 ms/image` (`capsules`, ~`8.3 img/s`) on a single Tesla T4 — sufficient for moderate conveyor lines, tight for high-speed pharma lines without batching or distillation.
 - **Lab vs. factory camera:** VisA uses controlled studio lighting and a clean cloth background. Real factories have dust, scratches, conveyor vibration, and lens drift.
 - **Mandatory guardrails before any pilot:** locked LED lighting (prevent `1.3×+` glare on `pcb1`), continuous focus/blur monitoring (block `σ ≥ 2.0`), clean fixture background (prevent black-thread false alarms), larger normal validation set for threshold stability, and human review of flagged parts during shadow mode.
@@ -310,6 +337,7 @@ Formula per `1,000` inspected parts: `Expected cost = (990 × FRR × 1) + (10 ×
 ## 12. Limitations & How to Reproduce
 
 **Key limitations:**
+
 - Small test sets (`100` good / `100` defective on `pcb1`; `60` good / `100` defective on `capsules` — ~`1.7` pp per good capsule image).
 - Both official per-product annotation files (`pcb1/image_anno.csv`, `capsules/image_anno.csv`) and the 3 binarized white ground-truth masks were retrieved via the 0-GPU CPU-only follow-up step (`outputs/followup_assets/`), completing `R1.4` (`1,806` rows matched).
 - Near-duplicate pixel verification (`256×256` MAE ≤ `2.0`) performed **no spatial alignment**, so shifted or rotated near-duplicate copies could be missed.
@@ -318,6 +346,7 @@ Formula per `1,000` inspected parts: `Expected cost = (990 × FRR × 1) + (10 ×
 - Only one pretrained backbone (`vit_small_patch14_dinov2.lvd142m`) was evaluated; comparison models (`D06`) remain deferred.
 
 **How to reproduce:**
+
 1. Follow the beginner-friendly Kaggle instructions in [README.md](../README.md).
 2. Run the four self-contained notebooks in order (each verifies `SMOKE_TEST = True` first, then `False`):
    - `notebooks/01_data_check.ipynb` (Phase 1 — download, SHA-256 verify, splits, duplicate & confounder audit)
