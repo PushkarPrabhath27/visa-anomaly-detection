@@ -26,7 +26,7 @@
   - Size: **`1,929,840,640` bytes** (~1.80 GiB)
   - SHA-256 (a unique digital fingerprint of the file): `2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362`
 - **Licence discrepancy (`outputs/phase_1/license_check.txt`):** The archive's own `LICENSE-DATASET` file and AWS Open Data specify **CC BY 4.0** (allows sharing and commercial use with attribution). However, Anomalib's documentation lists **CC BY-NC-SA 4.0** (NonCommercial-ShareAlike). We record this discrepancy explicitly; anyone planning commercial reuse should verify legal guidance against the official Amazon dataset release.
-- **Per-product annotation files (`image_anno.csv`):** The official VisA layout stores annotations per product at `pcb1/image_anno.csv` and `capsules/image_anno.csv`. Our Phase 1 code checked only the archive root (`image_anno.csv`), so it missed them (`defect_types.status: "missing"`). We fixed `src/data_check.py` to check `{product}/image_anno.csv`, added `src/defect_breakdown.py` (with multi-label unit tests) to compute missed defects per defect type/product/seed once fetched, and documented CPU-only Kaggle steps in [docs/kaggle_cpu_followup.md](../docs/kaggle_cpu_followup.md). Until those two CSVs are retrieved from Kaggle, defect descriptions in Section 9 come from visual inspection of the images and masks.
+- **Per-product annotation files (`image_anno.csv`):** The official VisA layout stores annotations per product at `pcb1/image_anno.csv` and `capsules/image_anno.csv`. Both files were retrieved via the 0-GPU CPU-only follow-up step (`outputs/followup_assets/`, **`1,806` rows matched — 100% coverage**) and joined with Phase 3 `per_image_scores.csv` using `src/defect_breakdown.py` (see Section 7 for the full missed-defect breakdown by official defect type, product, and seed).
 
 | Product | Train (good) | Test (good) | Test (defective) | Total | Image resolution (W × H) | Aspect ratio | Unreadable |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -153,6 +153,24 @@ Independent recomputation (`src/verify_metrics.py` → `outputs/phase_3/verifica
 | **Mean ± std** | — | **`0.9822 ± 0.0029`** | — | — | — | — | **`21.7% ± 14.2%`** | **`3.3% ± 1.7%`** |
 | **[Min, Max]** | `[0.5012, 0.5386]` | `[0.9790, 0.9848]` | — | — | — | — | `[12.0%, 38.0%]` | `[1.7%, 5.0%]` |
 
+**Missed defects by official defect type, product, and seed** (`outputs/followup_assets/missed_by_defect_type.csv`, joined from `pcb1/image_anno.csv`, `capsules/image_anno.csv`, and `outputs/phase_3/per_image_scores.csv`):
+
+> *Multi-label note:* Some defective images carry more than one defect label (e.g., `capsules/039.JPG` is `bubble,discolor`). Each defect type counts every image carrying that label, so totals per product sum above `100`.
+
+| Product | Official defect type | Seed 0 missed / total (%) | Seed 1 missed / total (%) | Seed 2 missed / total (%) |
+|---|---|---:|---:|---:|
+| `pcb1` | `scratch` | `0/21` (`0.0%`) | `0/21` (`0.0%`) | `0/21` (`0.0%`) |
+| `pcb1` | `bent` | `1/15` (`6.7%`) | `0/15` (`0.0%`) | `0/15` (`0.0%`) |
+| `pcb1` | `melt` | `10/54` (`18.5%`) | `4/54` (`7.4%`) | `1/54` (`1.9%`) |
+| `pcb1` | **`missing`** | **`4/20` (`20.0%`)** | **`4/20` (`20.0%`)** | **`2/20` (`10.0%`)** |
+| `capsules` | `leak` | `2/40` (`5.0%`) | `1/40` (`2.5%`) | `2/40` (`5.0%`) |
+| `capsules` | `misshape` | `2/28` (`7.1%`) | `1/28` (`3.6%`) | `2/28` (`7.1%`) |
+| `capsules` | `scratch` | `12/55` (`21.8%`) | `1/55` (`1.8%`) | `3/55` (`5.5%`) |
+| `capsules` | `discolor` | `26/70` (`37.1%`) | `8/70` (`11.4%`) | `10/70` (`14.3%`) |
+| `capsules` | **`bubble`** *(all 100 def)* | **`38/100` (`38.0%`)** | **`12/100` (`12.0%`)** | **`15/100` (`15.0%`)** |
+
+*Takeaway:* On `pcb1`, **`missing`** components is consistently the hardest defect type across all three seeds (`10%–20%` missed), while **`scratch`** is caught `100%` of the time (`0/21` missed on every seed). On `capsules`, `leak` and `misshape` are reliably caught (`2.5%–7.1%` missed), whereas `bubble` (present on all 100 defective images) and `discolor` drive the seed-0 jump.
+
 **Measured inference speed (single NVIDIA Tesla T4, `outputs/phase_3/run_stats.json`):**
 - **`pcb1`:** **`109.54 ms/image`** (`78.70 ms` feature extraction + `30.85 ms` nearest-neighbour scoring) ≈ **`9.1 images/sec`**.
 - **`capsules`:** **`119.95 ms/image`** (`85.89 ms` feature extraction + `34.06 ms` nearest-neighbour scoring) ≈ **`8.3 images/sec`**.
@@ -204,7 +222,9 @@ The flag **`AUROC_HOLDS_THR_FAILS`** fires whenever **AUROC ≥ `0.90`** (rankin
 
 Following pre-locked rule `D14`, we selected the farthest error (`|score − threshold|`) from each of the 8 `(product, FN/FP, clean/perturbed)` buckets (`1,894` total errors across all conditions; zero empty buckets; `outputs/phase_4/failure_cases.json`).
 
-> **Note on mask display & `896 px` diagnostic:** VisA's ground-truth PNG masks store raw `0`/`1` integers (not `0`/`255`), so the archived Phase 4 mask panels appear nearly black visually even though all `>0` pixel/patch counts below are exact. (`src/break_it.py` has now been updated to display any nonzero pixel as white `255` for future runs; CPU-only steps to export the 4 binarized masks are in [docs/kaggle_cpu_followup.md](../docs/kaggle_cpu_followup.md).) All untested causes below are explicitly marked as **hypotheses**. The `896 px` post-hoc diagnostic is **inconclusive** because it is confounded: `896 px` query patches were compared against a **`672 px`-trained** memory bank, and **good images' scores also rose** (`+0.0306` to `+0.0354` on Cases #3, #4, #8).
+> **Note on mask display & `896 px` diagnostic:** VisA's ground-truth PNG masks store raw `0`/`1` integers (not `0`/`255`), so the archived Phase 4 mask panels appear nearly black visually even though all `>0` pixel/patch counts below are exact. Below we also embed the **binarized white (`255`) masks** exported from Kaggle (`outputs/followup_assets/binarized_masks_grid.png`). All untested causes below are explicitly marked as **hypotheses**. The `896 px` post-hoc diagnostic is **inconclusive** because it is confounded: `896 px` query patches were compared against a **`672 px`-trained** memory bank, and **good images' scores also rose** (`+0.0306` to `+0.0354` on Cases #3, #4, #8).
+
+![Binarized Ground-Truth Masks](../outputs/followup_assets/binarized_masks_grid.png)
 
 | # | Product / Seed / Condition / Type | Image | Score vs. Thr (Margin) | Defect px / patches | Hottest in mask? | `896 px` post-hoc (Δ) — **inconclusive** |
 |---:|---|---|---|---|---:|---|
@@ -217,17 +237,17 @@ Following pre-locked rule `D14`, we selected the farthest error (`|score − thr
 | 7 | `pcb1` / s1 / `clean` / **FP** | `0694.JPG` | `0.5753` vs `0.4445` (`+0.1308`) | — | — | `0.5513` (`−0.0240`, inconclusive, still FP) |
 | 8 | `pcb1` / s1 / `blur_4.0` / **FP** | `0168.JPG` | `0.6571` vs `0.4445` (`+0.2126`) | — | — | `0.6906` (`+0.0335`, inconclusive, still FP) |
 
-- **#1 — `capsules` seed 0 `clean` FN (`039.JPG`):** Tiny `209 px` (`2 patches`, `0.0139%` of image) speck on the upper-left capsule (`max = 0.684`, from heatmap PNG; small warm spots also appear on a lower capsule and the upper-right cloth edge). *Hypothesis:* top-1% averaging dilutes 2 defect patches across `~35` patches (`top_frac_overlap = 0.0571`), combined with seed 0's high threshold (`0.5386`). The `896 px` post-hoc check moved the score `+0.0278` to `0.5044` (**inconclusive** — confounded by cross-resolution mismatch, still below `0.5386`).
+- **#1 — `capsules` seed 0 `clean` FN (`039.JPG`, official label: `bubble,discolor`):** Tiny `209 px` (`2 patches`, `0.0139%` of image) speck on the upper-left capsule (`max = 0.684`, from heatmap PNG; small warm spots also appear on a lower capsule and the upper-right cloth edge). *Hypothesis:* top-1% averaging dilutes 2 defect patches across `~35` patches (`top_frac_overlap = 0.0571`), combined with seed 0's high threshold (`0.5386`). The `896 px` post-hoc check moved the score `+0.0278` to `0.5044` (**inconclusive** — confounded by cross-resolution mismatch, still below `0.5386`).
   ![Failure Case 1](../outputs/phase_4/failure_cases/01_capsules_seed0_clean_FN.png)
-- **#2 — `capsules` seed 0 `brightness_1.5` FN (`039.JPG`):** Same tiny `209 px` (`2 patches`) defect. With `mode="F"` mask preservation, `hottest_patch_in_mask = True` (the hottest patch sits on the upper-left capsule defect, `max = 0.662`, from heatmap PNG). *Hypothesis:* top-1% averaging still dilutes the peak (`top_frac_overlap = 0.0286`). The `896 px` check moved it `+0.0405` to `0.5063` (**inconclusive**, still missed).
+- **#2 — `capsules` seed 0 `brightness_1.5` FN (`039.JPG`, official label: `bubble,discolor`):** Same tiny `209 px` (`2 patches`) defect. With `mode="F"` mask preservation, `hottest_patch_in_mask = True` (the hottest patch sits on the upper-left capsule defect, `max = 0.662`, from heatmap PNG). *Hypothesis:* top-1% averaging still dilutes the peak (`top_frac_overlap = 0.0286`). The `896 px` check moved it `+0.0405` to `0.5063` (**inconclusive**, still missed).
   ![Failure Case 2](../outputs/phase_4/failure_cases/02_capsules_seed0_brightness_1.5_FN.png)
 - **#3 — `capsules` seed 1 `clean` FP (`024.JPG`):** Normal capsules. The heatmap shows diffuse warm red/orange patches along both the left and right cloth borders plus small spots on several capsules (`max = 0.592`, from heatmap PNG). *Hypothesis:* background cloth texture/lighting variance combined with seed 1's lower threshold (`0.5012`) pushed the image over the cutoff. `896 px` also rose (`+0.0354` → `0.5988`, **inconclusive**).
   ![Failure Case 3](../outputs/phase_4/failure_cases/03_capsules_seed1_clean_FP.png)
 - **#4 — `capsules` seed 2 `blur_4.0` FP (`286.JPG`):** Heavy Gaussian blur (`σ = 4.0`). The heatmap shows a **large bright red hotspot on the far-left background cloth edge** (`max = 0.775`, from heatmap PNG), while the blurred capsules themselves stay mostly cool green/blue. *Hypothesis:* blur-induced out-of-distribution smooth gradients near the frame edge triggered the spike. `896 px` also rose (`+0.0306` → `0.6857`, **inconclusive**).
   ![Failure Case 4](../outputs/phase_4/failure_cases/04_capsules_seed2_blur_4.0_FP.png)
-- **#5 — `pcb1` seed 0 `clean` FN (`057.JPG`):** **2 of 4 header pins are missing** (`3,573 px`, `21 patches`). The hottest red dot sits on the grey cloth just to the right of the 2 remaining pins (outside the thin pin mask, `max = 0.574`, from heatmap PNG), with mild warming along the top PCB edge. *Hypothesis:* because empty cloth behind missing pins resembles normal background patches, patch nearest-neighbour matching may be blind to *structural absence*. `896 px` still missed it (`0.4531`, **inconclusive**).
+- **#5 — `pcb1` seed 0 `clean` FN (`057.JPG`, official label: `missing`):** **2 of 4 header pins are missing** (`3,573 px`, `21 patches`). The hottest red dot sits on the grey cloth just to the right of the 2 remaining pins (outside the thin pin mask, `max = 0.574`, from heatmap PNG), with mild warming along the top PCB edge. *Hypothesis:* because empty cloth behind missing pins resembles normal background patches, patch nearest-neighbour matching may be blind to *structural absence*. `896 px` still missed it (`0.4531`, **inconclusive**).
   ![Failure Case 5](../outputs/phase_4/failure_cases/05_pcb1_seed0_clean_FN.png)
-- **#6 — `pcb1` seed 0 `blur_1.0` FN (`048.JPG`):** **1 of 4 header pins is missing** (`1,631 px`, `10 patches`, `top_frac_overlap = 0.0`). Warm orange/red hotspots appear along the **top border edge of the blue PCB** and bottom-left PCB corner rather than the missing pin (`max = 0.544`, from heatmap PNG). *Hypothesis:* same structural-absence blind spot as #5. `896 px` still missed it (`0.4503`, **inconclusive**).
+- **#6 — `pcb1` seed 0 `blur_1.0` FN (`048.JPG`, official label: `missing`):** **1 of 4 header pins is missing** (`1,631 px`, `10 patches`, `top_frac_overlap = 0.0`). Warm orange/red hotspots appear along the **top border edge of the blue PCB** and bottom-left PCB corner rather than the missing pin (`max = 0.544`, from heatmap PNG). *Hypothesis:* same structural-absence blind spot as #5. `896 px` still missed it (`0.4503`, **inconclusive**).
   ![Failure Case 6](../outputs/phase_4/failure_cases/06_pcb1_seed0_blur_1.0_FN.png)
 - **#7 — `pcb1` seed 1 `clean` FP (`0694.JPG`):** Healthy PCB with a sharp bright crimson-red hotspot directly on a **curved black thread/wire debris** resting on the grey cloth beside the GND pin (`max = 0.753`, from heatmap PNG); the rest of the PCB stays cool blue/purple. Visually consistent with a foreign-object background anomaly rather than a defective PCB.
   ![Failure Case 7](../outputs/phase_4/failure_cases/07_pcb1_seed1_clean_FP.png)
@@ -291,7 +311,7 @@ Formula per `1,000` inspected parts: `Expected cost = (990 × FRR × 1) + (10 ×
 
 **Key limitations:**
 - Small test sets (`100` good / `100` defective on `pcb1`; `60` good / `100` defective on `capsules` — ~`1.7` pp per good capsule image).
-- `pcb1/image_anno.csv` and `capsules/image_anno.csv` were not extracted in Phase 1 because our script checked only the archive root (`image_anno.csv`). `src/data_check.py` is now fixed and `src/defect_breakdown.py` is ready; CPU-only Kaggle steps to fetch them (and binarized white masks) are in [docs/kaggle_cpu_followup.md](../docs/kaggle_cpu_followup.md).
+- Both official per-product annotation files (`pcb1/image_anno.csv`, `capsules/image_anno.csv`) and the 3 binarized white ground-truth masks were retrieved via the 0-GPU CPU-only follow-up step (`outputs/followup_assets/`), completing `R1.4` (`1,806` rows matched).
 - Near-duplicate pixel verification (`256×256` MAE ≤ `2.0`) performed **no spatial alignment**, so shifted or rotated near-duplicate copies could be missed.
 - The `896 px` post-hoc diagnostic is **inconclusive** because query resolution (`896 px`) did not match the memory-bank training resolution (`672 px`), and good-image scores also increased.
 - Synthetic brightness/blur perturbations test directional risk, not full real-world optical phenomena (reflections, motion blur, dust, perspective tilt).

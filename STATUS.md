@@ -4,7 +4,7 @@ Last updated: 2026-12-31
 
 ## Current Phase
 
-- **ALL PHASES (0–5) COMPLETE** — Final fresh independent audit returned **`PASS`** (0 CRITICAL, 0 MAJOR, 5 minor doc polish fixes applied).
+- **ALL PHASES (0–5) & FOLLOW-UP COMPLETE** — `26/26` requirements in `REQUIREMENTS.md` are **`DONE`** (including `R1.4` per-product `image_anno.csv` defect breakdown & binarized white failure masks from `followup_assets.zip`).
 
 ## Phase Summary
 
